@@ -3,6 +3,7 @@
   WEB-002 验收场景①：仅引入 fast-ddd-starter（不设 opt-in 属性）→ 响应包装与 Jackson 扩展
   均默认关，消费者既有 JSON 契约不被改写：Long 保持数值、无 ApiResponse 信封、LocalDateTime
   为 Spring Boot 默认表示。MockMvc 机械锁定「仅 import web 不改写既有 JSON」。
+  issue #9 回归：byte[] 端点原样输出，不被序列化成 base64 字符串。
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"

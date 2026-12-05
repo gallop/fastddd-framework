@@ -160,7 +160,7 @@ fastddd:
 
 ### 3.2 Custom Configuration Properties
 
-The response wrapper / Jackson extensions provide no separate exclusion-path configuration; endpoints that should not be wrapped simply return `ResponseEntity<ApiResponse<T>>`, `Result`, `void`, or Reactive types (`Flux`/`Mono`) — `SmartResponseAdvice` and the OpenAPI customizer recognize and skip them through the shared predicate `ResponseWrapPredicate` from the same source.
+The response wrapper / Jackson extensions provide no separate exclusion-path configuration; endpoints that should not be wrapped simply return `ResponseEntity<ApiResponse<T>>`, `Result`, `void`, `byte[]` (raw response body), or Reactive types (`Flux`/`Mono`) — `SmartResponseAdvice` and the OpenAPI customizer recognize and skip them through the shared predicate `ResponseWrapPredicate` from the same source. springdoc's own API-docs endpoints (`/v3/api-docs/**`, `swagger-config`) are never wrapped either.
 
 ## 4. Infrastructure Naming Conventions
 

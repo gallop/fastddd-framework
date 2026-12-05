@@ -18,7 +18,9 @@ import java.util.Map;
  * <p>排除规则（不包装）：
  * <ul>
  *   <li>void / Void 返回</li>
+ *   <li>{@code byte[]}：调用方已经准备好的原始响应体（springdoc 的 /v3/api-docs、文件下载等）</li>
  *   <li>@ExceptionHandler / GlobalExceptionHandler 所在类</li>
+ *   <li>springdoc 自己的端点（{@code /v3/api-docs/**}、swagger-config）</li>
  *   <li>{@link Result} / {@link ApiResponse}（已包装）</li>
  *   <li>{@link ResponseEntity}（含 {@code BaseReadOnlyController} 声明的 {@code ResponseEntity<ApiResponse<T>>}）</li>
  *   <li>Reactor Flux / Mono（SSE 流式）</li>
@@ -63,8 +65,17 @@ public final class ResponseWrapPredicate {
             return false;
         }
 
+        // byte[] 是原始响应体。包装后 ByteArrayHttpMessageConverter 写不了信封对象，接口会直接 500。
+        if (parameterType == byte[].class) {
+            return false;
+        }
+
         String className = returnType.getContainingClass().getName();
         if (className.contains("ExceptionHandler") || className.contains("GlobalExceptionHandler")) {
+            return false;
+        }
+        // springdoc 的 swagger-config 返回 Map，只能按端点所在的类排除，否则 knife4j 读不到分组配置。
+        if (className.startsWith("org.springdoc.")) {
             return false;
         }
 
