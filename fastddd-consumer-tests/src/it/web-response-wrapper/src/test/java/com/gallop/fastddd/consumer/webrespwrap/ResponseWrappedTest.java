@@ -64,10 +64,27 @@ class ResponseWrappedTest {
     }
 
     /**
-     * 回归（issue #9）：springdoc 自己的端点不在响应包装范围内，否则 knife4j 读不到分组配置。
+     * 回归（issue #9）：springdoc 自己的端点不在响应包装范围内，否则 knife4j 读不到文档。
      *
-     * <p>这里只断言 swagger-config。{@code /v3/api-docs} 在不含安全模块的消费者上受另一个缺陷影响
-     * （全局异常处理器引用了 Spring Security 的类，接口返回 500），由框架模块内的测试覆盖。
+     * <p>场景配置里的 {@code fastddd.web.openapi.enabled=false} 只关闭框架自己的 OpenAPI 配置，
+     * springdoc 的 {@code /v3/api-docs} 端点仍然注册，所以这里可以直接请求它。
+     */
+    @Test
+    void shouldReturnOpenApiDocumentAsIs() throws Exception {
+        JsonNode document = new ObjectMapper().readTree(
+                mockMvc.perform(MockMvcRequestBuilders.get("/v3/api-docs"))
+                        .andExpect(status().isOk())
+                        .andReturn().getResponse().getContentAsString());
+
+        org.assertj.core.api.Assertions.assertThat(document.isObject())
+                .as("开启响应包装时 /v3/api-docs 仍应是文档本身，而不是信封或 base64 字符串").isTrue();
+        org.assertj.core.api.Assertions.assertThat(document.has("paths"))
+                .as("/v3/api-docs 应返回 OpenAPI 文档").isTrue();
+        org.assertj.core.api.Assertions.assertThat(document.has("code")).isFalse();
+    }
+
+    /**
+     * 回归（issue #9）：springdoc 的 swagger-config 返回 Map，不在响应包装范围内，否则 knife4j 读不到分组配置。
      */
     @Test
     void shouldReturnSwaggerConfigAsIs() throws Exception {

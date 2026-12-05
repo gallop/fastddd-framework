@@ -84,11 +84,13 @@
             <artifactId>mybatis-plus-extension</artifactId>
         </dependency>
         
-        <!-- Security (Optional) -->
+        <!-- Security：只有测试需要。主代码不得引用 Spring Security 的类型——类路径上没有它时，
+             springdoc 解析 @ExceptionHandler 声明的异常类型会失败，接口文档返回 500。
+             optional 依赖本来就不会传递给使用方，改成 test 作用域不影响使用方的类路径。 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-security</artifactId>
-            <optional>true</optional>
+            <scope>test</scope>
         </dependency>
         
         <!-- JWT -->
