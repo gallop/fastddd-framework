@@ -15,6 +15,8 @@ mybatis-plus:
     db-config:
       id-type: assign_id
 
+# 下面两项关掉是为了缩小本场景的启动面；OpenApiWithoutSecurityTest 用测试属性把它们打开，
+# 单独覆盖「没有安全模块时接口文档可用」。
 fastddd:
   web:
     openapi:
