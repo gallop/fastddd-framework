@@ -5,12 +5,14 @@ import com.gallop.fastddd.common.exception.BusinessException;
 import com.gallop.fastddd.common.exception.SystemException;
 import com.gallop.fastddd.common.result.Result;
 import com.gallop.fastddd.web.response.ApiResponse;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 /**
@@ -118,7 +120,25 @@ public class TestController {
     public Object testNullWrapper() {
         return null;
     }
-    
+
+    /**
+     * 测试 byte[] 返回值：调用方已经序列化好的 JSON 字节，应原样输出
+     * （springdoc 的 /v3/api-docs 就是这种返回类型）
+     */
+    @GetMapping(value = "/wrapper/bytes", produces = MediaType.APPLICATION_JSON_VALUE)
+    public byte[] testBytesWrapper() {
+        return "{\"raw\":true}".getBytes(StandardCharsets.UTF_8);
+    }
+
+    /**
+     * 测试 byte[] 请求体：调用方发来的原始字节应原样读入
+     * （消息转换器列表读写共用，顺序必须前后一致）
+     */
+    @PostMapping(value = "/wrapper/bytes/echo", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public byte[] testBytesEcho(@RequestBody byte[] body) {
+        return body;
+    }
+
     /**
      * 测试参数类型错误
      */

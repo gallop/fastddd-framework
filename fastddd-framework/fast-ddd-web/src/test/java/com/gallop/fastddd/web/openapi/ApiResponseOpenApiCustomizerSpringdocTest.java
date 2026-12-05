@@ -10,8 +10,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
-import java.util.Base64;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -20,10 +18,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * {@link ApiResponseOpenApiCustomizer}（customizer 契约的确定性证明见
  * {@link ApiResponseOpenApiCustomizerTest}）。
  *
- * <p>测试上下文响应包装 opt-in，/v3/api-docs 响应本身被 SmartResponseAdvice 包成信封
- * （返回类型 byte[] → data 为 OpenAPI JSON 的 base64），故先解码 data 再校验 paths。
- * 这一副作用本身（包装 opt-in 时 springdoc 端点被包）记录于 §16.33 作为遗留观察项，
- * 不影响 customizer 对业务端点 schema 的正确包装。
+ * <p>测试上下文响应包装 opt-in。springdoc 自己的端点不在包装范围内（见
+ * {@code ResponseWrapPredicate}），/v3/api-docs 直接返回 OpenAPI 文档本身；信封形态的回归由
+ * {@link com.gallop.fastddd.web.RawBodyWithWrapperEnabledTest} 覆盖。
  *
  * @author gallop
  * @since 2026-08-12
@@ -43,13 +40,10 @@ class ApiResponseOpenApiCustomizerSpringdocTest {
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
         JsonNode parsed = objectMapper.readTree(body);
-        // 包装 opt-in → 响应是信封，data = OpenAPI JSON 的 base64；否则 parsed 本身即文档
-        if (parsed.has("paths")) {
-            return parsed;
-        }
-        String base64 = parsed.at("/data").asText("");
-        assertThat(base64).as("/v3/api-docs 响应应含可解码的 data").isNotEmpty();
-        return objectMapper.readTree(new String(Base64.getDecoder().decode(base64)));
+        assertThat(parsed.has("paths"))
+                .as("/v3/api-docs 应直接返回 OpenAPI 文档，而不是信封")
+                .isTrue();
+        return parsed;
     }
 
     @Test
