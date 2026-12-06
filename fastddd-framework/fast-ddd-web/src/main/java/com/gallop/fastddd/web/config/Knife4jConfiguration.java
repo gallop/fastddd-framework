@@ -10,12 +10,17 @@ import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /**
- * Knife4j增强配置类
- * 提供更丰富的API文档界面功能和自定义配置
- * 
+ * knife4j 页面的配置：注册 {@code /doc.html} 和 {@code /webjars/**} 的静态资源映射，并把 {@link Knife4jProperties}
+ * 暴露成 {@link Knife4jEnhanceConfiguration} 供应用读取。
+ *
+ * <p>增强功能（界面设置、生产屏蔽、Basic 认证）由 knife4j 的自动配置提供，开关是 {@code knife4j.enable}。
+ * 框架在启动时把 {@code fastddd.web.knife4j.*} 折算过去（规则见 {@link Knife4jProperties}），这里不用再做什么。
+ *
+ * <p>这个配置类在 {@code com.gallop.fastddd.web} 包下，由框架的组件扫描注册，条件只看类路径上有没有 knife4j
+ * 和 {@code fastddd.web.knife4j.enabled}，不依赖和其他自动配置的先后顺序。
+ *
  * @author gallop
  * @since 2025-01-15
- * @version 1.0.0-SNAPSHOT
  */
 @Configuration
 @EnableKnife4j

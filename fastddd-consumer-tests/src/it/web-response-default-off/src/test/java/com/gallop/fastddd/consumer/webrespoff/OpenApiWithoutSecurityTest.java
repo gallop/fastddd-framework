@@ -34,7 +34,7 @@ class OpenApiWithoutSecurityTest {
     @Autowired
     private MockMvc mockMvc;
 
-    /** 冒烟检查：doc.html 是 knife4j UI 包里自带的静态资源，不经过接口文档接口，修复前后都能打开。 */
+    /** 冒烟检查：doc.html 是 knife4j UI 包里自带的静态资源，不经过接口文档接口。 */
     @Test
     void docPageShouldBeServed() throws Exception {
         mockMvc.perform(get("/doc.html"))
@@ -51,6 +51,25 @@ class OpenApiWithoutSecurityTest {
     void groupedDocumentShouldBeReturned(String group) throws Exception {
         // knife4j 页面实际请求的就是带分组名的地址
         assertOpenApiDocument("/v3/api-docs/" + group);
+    }
+
+    /**
+     * 回归（issue #9 + 没有安全模块时文档接口 500）：springdoc 的 {@code /v3/api-docs} 返回 {@code byte[]}，
+     * 本场景没有引入 Spring Security，接口文档也必须能正常打开，且是文档本身而不是 base64 字符串。
+     *
+     * <p>场景配置里 {@code fastddd.web.openapi.enabled=false} 现在会真的关掉接口文档（地址返回 404，
+     * 见 {@link ApiDocsSwitchedOffConsumerTest}），所以这项和本类其余测试一样，在打开接口文档的上下文里验证。
+     */
+    @Test
+    void shouldReturnOpenApiDocumentAsJson() throws Exception {
+        String body = mockMvc.perform(get("/v3/api-docs"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+
+        JsonNode document = new ObjectMapper().readTree(body);
+        assertThat(document.isObject())
+                .as("/v3/api-docs 应返回文档本身，而不是 base64 字符串").isTrue();
+        assertThat(document.has("paths")).isTrue();
     }
 
     private void assertOpenApiDocument(String path) throws Exception {

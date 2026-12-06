@@ -1,8 +1,20 @@
-# FastDDD OpenAPI和Knife4j配置
+# FastDDD 内置的 openapi profile。激活方式：spring.profiles.active=openapi，或 spring.profiles.include=openapi。
+#
+# - 接口文档的分组由框架定义（default、fastddd-framework、business-api）。要加自己的分组，在应用里声明
+#   GroupedOpenApi Bean，框架的三个分组照常注册；这里不写 springdoc.group-configs（springdoc 会按它再建一遍
+#   同名分组，和框架的三个分组重复）。
+# - knife4j 相关的配置只写框架的 fastddd.web.knife4j.*。knife4j.* 是同一批设置的另一种写法，只写一处就生效；
+#   两处写了不同的值，应用启动失败。
+# - 优先级：这个文件和应用 jar 里的 application.yml 在同一个位置上，Spring Boot 的规则是同一位置上带 profile 的
+#   文件优先，所以它盖住应用 application.yml 里的同名配置。要改其中几项：写进排在 openapi 后面的另一个 profile；
+#   或者应用自己放一份 application-openapi.yml（优先于这一份，Spring Boot 不合并两份）；或者用环境变量、命令行参数。
+#   jar 外面的配置文件位置靠前，反过来盖得住它。例如外面写了 enhance: false，这里的界面设置还在，应用会启动失败，
+#   提示去掉这个 false 或者去掉这些设置。
+# - 接口文档里不写服务器地址（servers）：两个页面的调试用的都是页面自己的地址。要指向别的地址，
+#   在应用里配置 fastddd.web.openapi.server.url。
 fastddd:
   web:
     openapi:
-      enabled: true
       title: "FastDDD API Documentation"
       description: "FastDDD框架API文档，提供完整的接口说明和示例"
       version: "1.0.0"
@@ -12,78 +24,29 @@ fastddd:
       license:
         name: "Apache 2.0"
         url: "https://www.apache.org/licenses/LICENSE-2.0"
-      server:
-        url: "http://localhost:8080"
-        description: "开发环境"
     knife4j:
-      enabled: true
+      # 增强功能：下面的界面设置、生产屏蔽（production）、Basic 认证（basic.*）都要它。
+      # 配了其中任何一项时它会自动打开，这里写出来是为了看得明白。
       enhance: true
-      production: false
-      basic:
-        enable: false
-        username: "${KNIFE4J_BASIC_USERNAME:}"
-        password: "${KNIFE4J_BASIC_PASSWORD:}"
       setting:
-        enable: true
-        language: "zh-CN"
-        enable-search: true
+        # 首页换成框架自带的介绍（fast-ddd-web 里的 markdown/home.md）
+        enable-home-custom: true
+        home-custom-path: classpath:markdown/home.md
+        # 在接口列表里显示版本
+        enable-version: true
         enable-footer: false
         enable-footer-custom: true
         footer-custom-content: "Copyright © 2026 FastDDD Contributors · Apache-2.0"
+        # 调试时可以动态添加请求参数
         enable-dynamic-parameter: true
-        enable-debug: true
-        enable-open-api: true
-        enable-group: true
+        # 不显示「Open」页签（原始的 OpenAPI 数据）
+        enable-open-api: false
+        # 没写的各项按 knife4j 页面的默认值生效
 
-# SpringDoc配置
 springdoc:
-  api-docs:
-    enabled: true
-    path: /v3/api-docs
   swagger-ui:
-    enabled: true
-    path: /swagger-ui.html
-    config-url: /v3/api-docs/swagger-config
     urls-primary-name: default
     display-request-duration: true
     display-operation-id: true
     show-extensions: true
     show-common-extensions: true
-  group-configs:
-    - group: default
-      paths-to-match: /**
-      packages-to-scan: com.gallop.fastddd
-    - group: fastddd-framework
-      paths-to-match: /api/**
-      packages-to-scan: com.gallop.fastddd
-    - group: business-api
-      paths-to-match: /business/**, /app/**
-
-# Knife4j增强配置
-knife4j:
-  enable: true
-  setting:
-    language: zh-CN
-    enable-version: true
-    enable-reload-cache-parameter: false
-    enable-after-script: true
-    enable-filter-multipart-api-method-type: POST
-    enable-filter-multipart-apis: false
-    enable-request-cache: true
-    enable-host: false
-    enable-home-custom: true
-    home-custom-path: classpath:markdown/home.md
-    enable-search: true
-    enable-footer: false
-    enable-footer-custom: true
-    footer-custom-content: Copyright © 2026 FastDDD Contributors · Apache-2.0
-    enable-dynamic-parameter: true
-    enable-debug: true
-    enable-open-api: false
-    enable-group: true
-  cors: false
-  production: false
-  basic:
-    enable: false
-    username: ${KNIFE4J_BASIC_USERNAME:}
-    password: ${KNIFE4J_BASIC_PASSWORD:}

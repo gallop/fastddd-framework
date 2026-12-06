@@ -26,21 +26,14 @@ FastDDD 是一个基于 Spring Boot 的快速开发框架，遵循领域驱动�
 
 ## API 分组说明
 
-### Default Group
-包含所有 API 接口的完整文档
+### default
+`com.gallop.fastddd` 包下的全部接口：框架自带的接口，以及项目放在这个包下的代码的接口。
 
-### FastDDD Framework
-框架核心 API，包括：
-- 通用 CRUD 接口
-- 缓存管理接口
-- 配置管理接口
-- 监控指标接口
+### fastddd-framework
+框架自带的 `/api/**` 接口，例如引入安全模块后的登录、刷新令牌接口。
 
-### Business API
-业务相关 API，包括：
-- 业务逻辑接口
-- 应用服务接口
-- 领域服务接口
+### business-api
+项目自己的接口：`/business/**`、`/app/**`、`/api/**` 下不属于框架模块的接口。
 
 ## 快速开始
 
@@ -49,14 +42,14 @@ FastDDD 是一个基于 Spring Boot 的快速开发框架，遵循领域驱动�
 <dependency>
     <groupId>io.github.gallop.fastddd</groupId>
     <artifactId>fast-ddd-starter</artifactId>
-    <version>1.0.0-jdk21-SNAPSHOT</version>
+    <version><!-- 填 Maven Central 上的最新发布版本 --></version>
 </dependency>
 ```
 
-### 2. 启用自动配置
+### 2. 启动类
+标准的 Spring Boot 启动类即可，不需要额外的注解：
 ```java
 @SpringBootApplication
-@EnableFastDDD
 public class Application {
     public static void main(String[] args) {
         SpringApplication.run(Application.class, args);
@@ -65,19 +58,21 @@ public class Application {
 ```
 
 ### 3. 配置文件
+接口文档默认开着，不需要配置。需要调整时：
 ```yaml
 fastddd:
   web:
     openapi:
-      enabled: true
+      enabled: true      # 接口文档（/v3/api-docs）
     knife4j:
-      enabled: true
+      enabled: true      # knife4j 页面（/doc.html）
+      enhance: false     # 增强功能；配了界面设置、生产屏蔽或 Basic 认证时自动打开
 ```
 
 ## 联系我们
 
 - **Email**: support@fastddd.com
-- **源码仓库**: 公开地址将在 Community 仓库创建后随发布说明公布
+- **源码仓库**: https://github.com/gallop/fastddd-framework
 
 ---
 
