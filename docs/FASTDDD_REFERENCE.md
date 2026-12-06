@@ -1209,7 +1209,7 @@ mybatis-plus:
 | `fastddd.search` | search | Full-text search (backend: sql/meilisearch, SQL full-text strategy, Meilisearch connection settings, per-index customization) |
 | `fastddd.jackson` | web | JSON serialization (date format, Long→String). ⚠️ **Off by default**: `FastDddJacksonAutoConfiguration` is class-level `@ConditionalOnProperty(enabled, matchIfMissing=false)`; it assembles only with `fastddd.jackson.enabled=true`, otherwise neither Long→String nor the date format takes effect |
 | `fastddd.web.response-wrapper` | web | Automatic ApiResponse wrapping. ⚠️ **Off by default**: requires `fastddd.web.response-wrapper.enabled=true`; otherwise Controllers that return raw DTOs miss the `{code,data}` envelope (the `@EnableApiResponseWrapper` annotation is `@Deprecated` as a pure marker and no longer assembles anything) |
-| `fastddd.web.knife4j` | web | Knife4j/Swagger documentation |
+| `fastddd.web.knife4j` | web | Knife4j/Swagger documentation. `compatibility-layer` (default `true`): the compatibility layer that lets knife4j 4.5.0's enhancement mode (`knife4j.enable=true`) run on springdoc 2.8; set it to `false` to switch the layer off |
 | `fastddd.monitor.sql` | monitor | SQL monitoring (slow-query threshold, Prometheus) |
 | `fastddd.ai` | ai | AI module switch |
 | `fastddd.analyzer` | analyzer | Smart table analysis (strategies, weights) |
