@@ -366,7 +366,7 @@ fastddd:
 - **Off by default**: merely adding `fast-ddd-web` does not rewrite a consumer's existing JSON contract (Long as a number, no envelope, dates in Spring Boot's default representation).
 - **Framework aggregate consumers** (studio / examples / archetype-generated projects) explicitly opt in via their own `application.yml` to restore the envelope capability.
 - `@EnableApiResponseWrapper` is **`@Deprecated(since="1.0.0-jdk21")`** and has been downgraded to a source-compatibility marker with no opt-in semantics; new projects uniformly use the property switch.
-- **OpenAPI contract consistency**: when `fastddd.web.response-wrapper.enabled=true`, `ApiResponseOpenApiCustomizer` wraps the 2xx response schema of POJO endpoints into an envelope, deciding by the same source as the runtime `SmartResponseAdvice` (`ResponseWrapPredicate`), so the springdoc documentation (raw signatures) and the runtime (envelope) never diverge.
+- **OpenAPI contract consistency**: when `fastddd.web.response-wrapper.enabled=true`, `ApiResponseOpenApiCustomizer` wraps the 2xx response schema of POJO endpoints into an envelope, deciding by the same source as the runtime `SmartResponseAdvice` (`ResponseWrapPredicate`), so the springdoc documentation (raw signatures) and the runtime (envelope) never diverge. Exception: when the converter selected by content negotiation is `StringHttpMessageConverter` (for example a `String` endpoint requested with `Accept: text/plain`), the runtime does not wrap and returns the raw string, while the document still shows the envelope.
 
 ### 5. CQRS rich model (fast-ddd-application)
 

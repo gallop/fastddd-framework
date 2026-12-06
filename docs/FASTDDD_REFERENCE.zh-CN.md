@@ -371,7 +371,9 @@ fastddd:
   opt-in 语义；新项目统一用属性开关。
 - **OpenAPI 契约一致**：`fastddd.web.response-wrapper.enabled=true` 时，`ApiResponseOpenApiCustomizer`
   把 POJO 端点的 2xx 响应 schema 包成信封，与运行时 `SmartResponseAdvice` 同源判定（`ResponseWrapPredicate`），
-  避免 springdoc 文档（读签名）与运行时（信封）分歧。
+  避免 springdoc 文档（读签名）与运行时（信封）分歧。例外：协商选中的转换器是只能写字符串的
+  `StringHttpMessageConverter` 时运行时不包装（例如返回 `String` 的接口被要求 `text/plain`，返回原始字符串），
+  文档仍按信封描述。
 
 ### 5. CQRS 充血模型 (fast-ddd-application)
 
