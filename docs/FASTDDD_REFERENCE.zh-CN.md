@@ -528,6 +528,14 @@ fastddd:
         description: 测试环境
 ```
 
+### 页面的缓存
+
+knife4j 页面（`/doc.html`）每次打开都向服务器确认有没有新版本；它自己的静态文件（`/webjars/js/**`、`/webjars/css/**`、`/webjars/fonts/**`、`/webjars/img/**`，脚本、样式、字体和图片，一共 2 MB 多）让浏览器缓存 7 天。文件名带内容哈希（`app.c31badf5.js`），knife4j 升级后文件名就变，缓存多久都不会读到旧文件。后端升级后，已经打开的页面要刷新一次：旧页面会去要已经不存在的文件名。
+
+`/webjars/` 下别的文件不加缓存时间，和以前一样由框架注册的 `/webjars/**` 映射提供：别的 webjar 的、应用自己的，还有 knife4j 调试页签做 OAuth2 授权用的 `webjars/oauth/`（文件名不带哈希）。
+
+配置了 `spring.web.resources.cache.cachecontrol`（两个都配了时以它为准）或者 `spring.web.resources.cache.period` 时，这几个目录跟着它走，和 Spring Boot 自己注册的静态资源映射一致。开着安全模块时也是这样：Spring Security 默认给每个响应写不让缓存的 `Cache-Control`（`no-store`），这些文件带着自己的缓存时间，它不覆盖；其余响应照旧是 Spring Security 的默认值。
+
 ### 带安全模块
 
 `fast-ddd-security-starter` 的默认白名单（`fastddd.security.http.permit-all-paths`）里有文档相关的地址（`/doc.html`、`/v3/api-docs/**`、`/swagger-ui/**`）和 `/webjars/**`（1.1.4 起；1.1.3 的默认白名单里没有它），接口文档和 knife4j 页面不需要 token。应用自己写了这份白名单时，默认的那份就不算了，要把 `/webjars/**` 也写上：knife4j 页面的脚本和样式在它下面，少了它页面能打开、脚本和样式是 401，页面上什么都没有。请求先过安全模块，再由 knife4j 的过滤器做生产屏蔽和 Basic 认证，所以：
@@ -544,6 +552,7 @@ fastddd:
 - `knife4j.setting.language: en-US`（knife4j 文档里的写法）开着增强时以前应用启动失败（knife4j 绑不上这个写法），现在能用。
 - 配置文件里用环境变量的写法写这些配置（`KNIFE4J_ENABLE: true`）时，启动日志里提示它不生效。以前也没有任何动静。
 - 用 knife4j 页面又自己写了 `fastddd.security.http.permit-all-paths` 的应用：白名单里要有 `/webjars/**`，不然页面能打开、脚本和样式是 401，页面上什么都没有（1.1.3 上也是这样）。
+- knife4j 页面的脚本、样式、字体和图片多了缓存时间（`Cache-Control: max-age=604800, public`），`/doc.html` 多了 `no-cache`；开着安全模块时这些响应不再带 Spring Security 的 `no-store`、`Pragma`、`Expires`，其余响应不变。
 - `Knife4jProperties` 的 `enhance` 默认值从 `true` 改成 `false`，和实际行为一致。
 - 内置的 `openapi` profile 重写过：去掉了 `springdoc.group-configs`（springdoc 会按它再建一遍同名分组，和框架定义的三个分组重复），和让两个页面取不到分组列表的 `springdoc.swagger-ui.config-url`。
 - 接口文档里的服务器地址以前不配置也写 `http://localhost:8080`（profile 里也写了一份）：应用不在 8080 端口上时，swagger-ui 的 Try it out 把请求发到了这个地址。现在只有配置了 `fastddd.web.openapi.server.url` 才写进文档，不配置时由 springdoc 按请求自己的地址生成；只配了 `url`、没配 `description` 时，文档里不再带「开发环境」这个描述。
