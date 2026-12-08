@@ -420,6 +420,136 @@ public class OrderQueryController extends QueryController<GetOrderByIdQuery, Ord
 
 ---
 
+## 接口文档和 knife4j (fast-ddd-web)
+
+`fast-ddd-web` 自带接口文档：springdoc 生成 OpenAPI 3 文档，knife4j 提供页面。只引入依赖、什么都不配时，三个入口都开着：
+
+| 入口 | 默认地址 | 说明 |
+|------|---------|------|
+| 接口文档 | `/v3/api-docs`、`/v3/api-docs/{group}` | 分组：`default`（`com.gallop.fastddd` 包下的全部接口）、`fastddd-framework`（框架自带的 `/api/**` 接口）、`business-api`（应用自己的 `/business/**`、`/app/**`、`/api/**` 接口）。要加自己的分组，声明 `GroupedOpenApi` Bean |
+| knife4j 页面 | `/doc.html` | 增强功能默认关 |
+| swagger-ui | `/swagger-ui.html` | |
+
+### 开关
+
+框架的写法和 knife4j、springdoc 自己的写法是同一个设置的两种写法，写哪一边都行：
+
+| 设置 | 框架的写法 | knife4j / springdoc 的写法 | 默认 |
+|------|-----------|--------------------------|------|
+| 接口文档 | `fastddd.web.openapi.enabled` | `springdoc.api-docs.enabled` | `true` |
+| swagger-ui | — | `springdoc.swagger-ui.enabled` | `true` |
+| knife4j 页面 | `fastddd.web.knife4j.enabled` | — | `true` |
+| 增强功能 | `fastddd.web.knife4j.enhance` | `knife4j.enable` | `false` |
+| 生产屏蔽 | `fastddd.web.knife4j.production` | `knife4j.production` | `false` |
+| Basic 认证 | `fastddd.web.knife4j.basic.enable`、`.username`、`.password` | `knife4j.basic.enable`、`.username`、`.password` | 关 |
+| 界面设置 | `fastddd.web.knife4j.setting.<设置项>` | `knife4j.setting.<设置项>` | 不配 |
+
+关掉后的表现：
+
+- **接口文档关掉**：`/v3/api-docs` 和它下面的所有地址（各个分组、yaml、`swagger-config`）返回 404，响应体是空的；knife4j 页面一起关掉；swagger-ui 也一起关掉（它离开接口文档用不了，显式写了 `springdoc.swagger-ui.enabled=true` 也是关掉，启动日志里提示）。
+- **swagger-ui 关掉**：`/swagger-ui.html` 和 `/swagger-ui/**` 返回 404，knife4j 页面照常能用。
+- **knife4j 页面关掉**：`/doc.html` 返回 404，接口文档和 swagger-ui 不受影响。有控制器或者路由函数接这个地址时，以应用的为准。应用自己在静态资源目录里放了 `doc.html` 时，只有它排在 knife4j 的页面前面才轮得到它：默认的静态资源目录里 `classpath:/META-INF/resources/` 排在最前面，knife4j 的页面就在那里。要换成自己的页面，把自己的目录配到 `spring.web.resources.static-locations` 的最前面。
+
+规则：
+
+1. **同一个设置只认一处。** 只写一处就生效；两处都写且值相同没有问题；两处写了不同的值，应用启动失败，提示里列出这两个 key。
+2. **增强功能自动打开。** 配了生产屏蔽、Basic 认证或任何一项界面设置，增强就自动打开，不用再写 `enhance: true`。同时又显式把增强关了（`enhance: false` 或 `knife4j.enable: false`），启动失败。类路径上没有 knife4j 却要求增强，也启动失败。
+3. **Basic 认证要有账号。** `basic.enable=true` 时必须配用户名和密码，否则启动失败（knife4j 在没有账号时会用它内置的默认账号）。密码用环境变量传（`FASTDDD_WEB_KNIFE4J_BASIC_PASSWORD`），不要写进配置文件。
+4. **接口文档关着时，其余的都关。** swagger-ui、增强、生产屏蔽、Basic 认证和界面设置都依赖接口文档。启动日志里有警告，写明哪些配置不起作用。
+5. **写错的配置在启动时报出来**：开关的值只能是 `true` 或 `false`，两种写法都查（`yes`、`on`、`1` 以前 Spring Boot 也当成 true，现在启动失败并提示）。框架写法（`fastddd.web.knife4j.setting.*`）下的界面设置项：布尔项的值只能是 `true`/`false`，设置项的名字必须是 knife4j 的设置项。`language` 在两种写法下都只能是中文（`zh-CN`）或英文（`en-US`）。写法很宽松：大小写、`-` 和 `_` 不看，首尾的空白不看，`zh.cn`、`ZH_CN`、`E.N` 这些 Spring Boot 给 knife4j 绑定枚举时认得的写法都行（knife4j 只有这两种语言，别的值它自己绑不上，启动失败并提示）；空值按没配置处理，启动日志里提示（Spring Boot 绑定枚举时把空值当成没写）。问题一次列全。knife4j 写法（`knife4j.setting.*`）下的界面设置项：布尔项写 `yes`、`on` 的照 Spring Boot 的规则绑定，写空值的 Spring Boot 绑不上、应用起不来；名字写错的、写成了一个列表的设置项 knife4j 自己不读也不报错，启动日志里提示它不生效。界面设置项只能写一个值。
+
+界面设置项的名字和 knife4j 的一致，例如 `enable-version`、`enable-footer`、`enable-footer-custom`、`footer-custom-content`、`enable-home-custom`、`home-custom-path`、`home-custom-location`、`enable-swagger-models`、`enable-debug`、`enable-search`、`enable-open-api`、`enable-group`、`enable-dynamic-parameter`、`language`。配了哪项就只改哪项，没配的项按 knife4j 页面的默认值生效。`home-custom-location` 是首页的 markdown 内容本身，直接写在配置里；同时配了 `enable-home-custom` 和 `home-custom-path` 时，knife4j 用那个文件的内容覆盖它。`home-custom-location` 和 `home-custom-path` 都要配上 `enable-home-custom: true` 首页才换成自己的内容，这是 knife4j 页面自己的规则。`fastddd.web.knife4j.setting.enable=false` 时，框架这一边的界面设置整组不生效。`language` 写 `en-US` 或 `EN` 都行：knife4j 自己绑不上 `en-US` 这种写法（它的枚举常量名是 `EN`），框架替它折算。
+
+下面几处是 Spring Boot 和 knife4j 自己的规则，框架照着它们来：
+
+- **配置文件里写带点的写法**（`knife4j.enable`，camelCase 也行）。环境变量的写法（`KNIFE4J_ENABLE`）Spring Boot 只在真正的环境变量里认，写在配置文件里它读不到，框架也不读，启动日志里提示。
+- **环境变量的名字建议全部大写**（`KNIFE4J_ENABLE=true`，Spring Boot 文档里的写法）。大小写混着写的（`Knife4j_Enable`，Windows 上 `set Knife4j_Enable=true` 就是这个名字）现在也读得到：Spring Boot 把环境变量的名字按下划线切开、每段转成小写，再去对带点的写法，不看大小写。Spring Boot 的文档里只写了全大写这一种写法，新项目按它写。
+- **名字读不到时，启动日志里提示。** Spring Boot 把环境变量的名字按下划线切开以后，段数要和带点的写法对得上：`enable-search` 这一段写成 `ENABLE_SEARCH` 时，中间多打一个下划线（`KNIFE4J_SETTING__ENABLE_SEARCH`）就读不到。框架不算它配了这项设置，日志里提示改成读得到的名字。同一个设置项有几种写法同时存在时（Linux 上 `Knife4j_Setting_EnableSearch` 和 `KNIFE4J_SETTING_ENABLE_SEARCH` 可以同时有），以 Spring Boot 读到的那个值为准；值里写了占位符的（`enable-search: ${KNIFE4J_ENABLE_SEARCH:false}`）按解析以后的值算。读不到名字的变量如果只是拿来给 `${…}` 占位符提供值，是有效果的（占位符按名字取值，不看名字合不合规范）；照日志的提示改名字时，把占位符里的名字一起改。
+- **检查的是启动时读到的配置。** `@PropertySource`、Spring Cloud 的 bootstrap 上下文在启动之后才加进来的配置，不参与两边的比对，也不补到另一边；到那时才看得出的矛盾，写在启动日志里。
+- **应用自己注册的 `HandlerMapping` 要设更靠前的 order**，才排在框架的拦截前面。不设的话它默认排在最后，接的地址会被拦成 404。控制器、路由函数不用管。
+- **生产屏蔽和 Basic 认证按完整的请求地址匹配规则**，带 context path 和 servlet path。应用配了 context path 或 servlet path 时，`knife4j.basic.include` 里的规则要能匹配完整的请求地址，否则启动失败。servlet path 取的是 `spring.mvc.servlet.path`：应用自己给 `DispatcherServlet` 配了别的映射时，框架算出来的地址和应用实际的不一样。
+- **生产屏蔽或 Basic 认证开着时，`/doc.html` 先由 knife4j 的过滤器应答**（一句没有权限的提示，或者要求输入账号密码），knife4j 页面开关关着时也是这样。
+
+### 三个典型用法
+
+开发环境打开增强，顺带定制页面：
+
+```yaml
+fastddd:
+  web:
+    knife4j:
+      enhance: true
+      setting:
+        enable-version: true
+        enable-footer-custom: true
+        footer-custom-content: "© 2026 example.com"
+```
+
+生产环境留着页面、但不返回文档内容（`/doc.html`、`/swagger-ui` 和 `/v3/api-docs` 下的地址只返回一句「没有权限」的提示）：
+
+```yaml
+fastddd:
+  web:
+    knife4j:
+      production: true
+```
+
+生产环境直接关掉（文档地址和 knife4j 页面一律 404）：
+
+```yaml
+fastddd:
+  web:
+    openapi:
+      enabled: false
+    knife4j:
+      enabled: false
+```
+
+### 内置的 `openapi` profile
+
+`spring.profiles.include=openapi` 激活框架 jar 里自带的一份配置：打开增强；首页换成框架的介绍；接口列表里显示版本；页脚换成 FastDDD 的版权信息；不显示「Open」页签；swagger-ui 默认选中 `default` 分组，显示请求耗时和 operationId。
+
+注意它的优先级。它和应用 jar 里的 `application.yml` 在同一个位置上（类路径的根），Spring Boot 的规则是同一位置上带 profile 的文件优先于不带的，所以它盖住应用 `application.yml` 里的同名配置：在那里写 `fastddd.web.knife4j.enhance: false` 不生效，生效的是 profile 里的 `true`。应用 jar 外面的配置文件（jar 旁边的 `application.yml`、`spring.config.additional-location` 指到的文件）位置比它靠前，反过来盖住它。只写一边就好：外面写了 `enhance: false`，这里的界面设置还在，应用会启动失败，提示去掉这个 `false` 或者去掉这些设置。要改其中某几项，有三种做法：
+
+- 把应用要改的写进另一个排在它后面的 profile，例如 `spring.profiles.include=openapi,my-docs` 加上 `application-my-docs.yml`，后面的 profile 优先。
+- 应用自己放一份 `application-openapi.yml`（在应用的 `src/main/resources` 里，或者放在 jar 旁边），它优先于框架的那份。Spring Boot 只读它找到的第一份，不会两份合并，所以要整份照着写，再改其中的值。
+- 用环境变量、命令行参数或者 `SPRING_APPLICATION_JSON`，它们优先于所有的配置文件。
+
+### 文档里的服务器地址
+
+接口文档里的服务器地址（OpenAPI 的 `servers`）决定 swagger-ui 的 Try it out 把请求发到哪里。不配置时 springdoc 按请求自己的地址（协议、主机、端口）生成一个，swagger-ui 用的就是当前这个地址，应用换端口、换域名都不受影响；knife4j 的调试用的也是页面自己的地址。需要让文档指向别的地址时再配置：
+
+```yaml
+fastddd:
+  web:
+    openapi:
+      server:
+        url: https://api.example.com
+        description: 测试环境
+```
+
+### 带安全模块
+
+`fast-ddd-security-starter` 的默认白名单（`fastddd.security.http.permit-all-paths`）里有文档相关的地址（`/doc.html`、`/v3/api-docs/**`、`/swagger-ui/**`）和 `/webjars/**`（1.1.4 起；1.1.3 的默认白名单里没有它），接口文档和 knife4j 页面不需要 token。应用自己写了这份白名单时，默认的那份就不算了，要把 `/webjars/**` 也写上：knife4j 页面的脚本和样式在它下面，少了它页面能打开、脚本和样式是 401，页面上什么都没有。请求先过安全模块，再由 knife4j 的过滤器做生产屏蔽和 Basic 认证，所以：
+
+- 生产屏蔽和 Basic 认证只对过了白名单的地址生效。改了接口文档地址（`springdoc.api-docs.path`），要把新地址加进白名单；生产屏蔽开着而接口文档地址不是默认值时，knife4j 的屏蔽保护不到它，应用启动失败。
+- 生产环境不想让人看到接口清单，用上面「接口文档直接关掉」的做法：这些地址在白名单里，得到的也只是 404。
+
+### 从 1.1.3 升级
+
+- `fastddd.web.openapi.enabled=false`、`fastddd.web.knife4j.enabled=false` 以前只让框架自己的配置不注册，`/v3/api-docs`、`/doc.html` 照常能打开；现在真的关掉了（404）。
+- `fastddd.web.knife4j.*` 下的增强开关、生产屏蔽、Basic 认证、界面设置以前写了不生效，现在生效。knife4j 自己的写法（`knife4j.enable`、`knife4j.production`、`knife4j.basic.*`、`knife4j.setting.*`）照常认，但两边不要写不同的值：启动失败，提示里列出冲突的 key。以前两边都写了、值不一样而没被发现的配置，升级前先清理。
+- 以下几种配置以前能悄悄启动，现在启动失败，提示里一次列出全部问题：两边写了不同的值；开着 Basic 认证却没配用户名和密码（以前 knife4j 会用它内置的默认账号）；显式关了增强却配了生产屏蔽、Basic 认证或界面设置；生产屏蔽或 Basic 认证开着，而接口文档地址不是默认值（knife4j 保护不到）；配了 context path 或 servlet path，`knife4j.basic.include` 里的规则却匹配不到完整的请求地址。
+- 只配了 `knife4j.production`、`knife4j.basic.*` 或 `knife4j.setting.*`、没写 `knife4j.enable` 的应用，增强现在会自动打开。以前这样配时界面设置不生效（它要增强才起作用），生产屏蔽和 Basic 认证是开着的。
+- `knife4j.setting.language: en-US`（knife4j 文档里的写法）开着增强时以前应用启动失败（knife4j 绑不上这个写法），现在能用。
+- 配置文件里用环境变量的写法写这些配置（`KNIFE4J_ENABLE: true`）时，启动日志里提示它不生效。以前也没有任何动静。
+- 用 knife4j 页面又自己写了 `fastddd.security.http.permit-all-paths` 的应用：白名单里要有 `/webjars/**`，不然页面能打开、脚本和样式是 401，页面上什么都没有（1.1.3 上也是这样）。
+- `Knife4jProperties` 的 `enhance` 默认值从 `true` 改成 `false`，和实际行为一致。
+- 内置的 `openapi` profile 重写过：去掉了 `springdoc.group-configs`（springdoc 会按它再建一遍同名分组，和框架定义的三个分组重复），和让两个页面取不到分组列表的 `springdoc.swagger-ui.config-url`。
+- 接口文档里的服务器地址以前不配置也写 `http://localhost:8080`（profile 里也写了一份）：应用不在 8080 端口上时，swagger-ui 的 Try it out 把请求发到了这个地址。现在只有配置了 `fastddd.web.openapi.server.url` 才写进文档，不配置时由 springdoc 按请求自己的地址生成；只配了 `url`、没配 `description` 时，文档里不再带「开发环境」这个描述。
+
+---
+
 ## 安全模块 (fast-ddd-security-starter)
 
 ### 快速集成指南
@@ -1214,7 +1344,8 @@ mybatis-plus:
 | `fastddd.search` | search | 全文搜索 (backend: sql/meilisearch, SQL 全文策略, Meilisearch 连接配置, 按索引定制) |
 | `fastddd.jackson` | web | JSON 序列化 (日期格式, Long→String)。⚠️ **默认关**：`FastDddJacksonAutoConfiguration` 类级 `@ConditionalOnProperty(enabled, matchIfMissing=false)`，须 `fastddd.jackson.enabled=true` 才装配，否则 Long→String / 日期格式均不生效 |
 | `fastddd.web.response-wrapper` | web | ApiResponse 自动包装。⚠️ **默认关**：须 `fastddd.web.response-wrapper.enabled=true`，否则裸返回 DTO 的 Controller 漏 `{code,data}` 外壳（注解 `@EnableApiResponseWrapper` 已 `@Deprecated` 纯标记，不再装配） |
-| `fastddd.web.knife4j` | web | Knife4j/Swagger 文档。`compatibility-layer`（默认 `true`）：让 knife4j 4.5.0 的增强模式（`knife4j.enable=true`）能在 springdoc 2.8 下运行的兼容层，设为 `false` 关闭。`springdoc.swagger-ui.enabled=false`（只留 knife4j 页面）时，`/v3/api-docs/swagger-config` 由框架提供，knife4j 页面照常能取到分组列表（前提是没有配置 `springdoc.swagger-ui.config-url`：配置了它，springdoc 就不再输出分组列表） |
+| `fastddd.web.openapi` | web | 接口文档的标题、描述、版本、联系人、许可证、服务器地址（`title`、`description`、`version`、`contact.*`、`license.*`、`server.*`）和总开关 `enabled`（默认 `true`，和 `springdoc.api-docs.enabled` 是同一个设置）。关掉后文档地址和 knife4j 页面一律 404。见[接口文档和 knife4j](#接口文档和-knife4j-fast-ddd-web) |
+| `fastddd.web.knife4j` | web | knife4j 页面（`/doc.html`）、增强功能（`enhance`）、生产屏蔽（`production`）、Basic 认证（`basic.*`）、界面设置（`setting.*`）。和 knife4j 自己的写法（`knife4j.*`）是同一批设置的两种写法：只写一处就生效，两边写不同的值启动失败。另有 `compatibility-layer`（默认 `true`）：让 knife4j 4.5.0 的增强模式（`knife4j.enable=true`）能在 springdoc 2.8 下运行的兼容层，设为 `false` 关闭。`springdoc.swagger-ui.enabled=false`（只留 knife4j 页面）时，`/v3/api-docs/swagger-config` 由框架提供，knife4j 页面照常能取到分组列表（前提是没有配置 `springdoc.swagger-ui.config-url`：配置了它，springdoc 就不再输出分组列表）。见[接口文档和 knife4j](#接口文档和-knife4j-fast-ddd-web) |
 | `fastddd.monitor.sql` | monitor | SQL 监控 (慢查询阈值, Prometheus) |
 | `fastddd.ai` | ai | AI 模块开关 |
 | `fastddd.analyzer` | analyzer | 智能表分析 (策略, 权重) |

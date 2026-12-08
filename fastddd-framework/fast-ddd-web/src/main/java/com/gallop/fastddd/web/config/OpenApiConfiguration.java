@@ -37,11 +37,16 @@ public class OpenApiConfiguration {
 
     /**
      * 默认OpenAPI配置
+     *
+     * <p>服务器地址（{@code servers}）只有配置了 {@code fastddd.web.openapi.server.url} 才写进文档。不写的时候
+     * springdoc 按请求自己的地址生成一个，swagger-ui 的 Try it out 用的就是当前这个地址，应用换端口、换域名都对；
+     * knife4j 的调试一直用的是页面自己的地址。以前不配置也写 {@code http://localhost:8080}，springdoc 就不再生成，
+     * 应用不在 8080 端口上时 swagger-ui 的请求发到了那里。
      */
     @Bean
     @ConditionalOnMissingBean(OpenAPI.class)
     public OpenAPI defaultOpenAPI() {
-        return new OpenAPI()
+        OpenAPI openApi = new OpenAPI()
                 .info(new Info()
                         .title(properties.getTitle())
                         .description(properties.getDescription())
@@ -52,11 +57,17 @@ public class OpenApiConfiguration {
                                 .url(properties.getContact().getUrl()))
                         .license(new License()
                                 .name(properties.getLicense().getName())
-                                .url(properties.getLicense().getUrl())))
-                .servers(List.of(
-                        new Server().url(properties.getServer().getUrl())
-                                .description(properties.getServer().getDescription())
-                ));
+                                .url(properties.getLicense().getUrl())));
+        String serverUrl = properties.getServer().getUrl();
+        if (serverUrl != null && !serverUrl.isBlank()) {
+            Server server = new Server().url(serverUrl);
+            String description = properties.getServer().getDescription();
+            if (description != null && !description.isBlank()) {
+                server.setDescription(description);
+            }
+            openApi.servers(List.of(server));
+        }
+        return openApi;
     }
 
     /**

@@ -158,6 +158,14 @@
             <scope>test</scope>
         </dependency>
 
+        <!-- 参数化测试的注解（@ParameterizedTest、@ValueSource 等），测试代码直接用到。它本来就由 junit-jupiter
+             带进来，这里按测试范围显式声明；版本由 Spring Boot 管理。 -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter-params</artifactId>
+            <scope>test</scope>
+        </dependency>
+
         <!-- 测试里把 knife4j 的 Bean 包进 AOP 代理（ProxyFactory、AopUtils）。它本来就是 spring-webmvc 的
              传递依赖，这里按测试范围显式声明；版本由 Spring Boot 管理。 -->
         <dependency>

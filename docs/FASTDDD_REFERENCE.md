@@ -413,6 +413,136 @@ public class OrderQueryController extends QueryController<GetOrderByIdQuery, Ord
 
 ---
 
+## API Documentation and knife4j (fast-ddd-web)
+
+`fast-ddd-web` ships its own API documentation: springdoc generates the OpenAPI 3 document and knife4j serves the page. With the dependency added and nothing configured, all three entry points are on:
+
+| Entry point | Default address | Notes |
+|-------------|-----------------|-------|
+| OpenAPI document | `/v3/api-docs`, `/v3/api-docs/{group}` | Groups: `default` (every endpoint under `com.gallop.fastddd`), `fastddd-framework` (the framework's own `/api/**` endpoints), `business-api` (the application's own `/business/**`, `/app/**` and `/api/**` endpoints). To add a group, declare a `GroupedOpenApi` bean |
+| knife4j page | `/doc.html` | Enhancement is off by default |
+| swagger-ui | `/swagger-ui.html` | |
+
+### Switches
+
+The framework's spelling and the spelling knife4j / springdoc define for themselves are two names for the same setting; either one works:
+
+| Setting | Framework spelling | knife4j / springdoc spelling | Default |
+|---------|--------------------|------------------------------|---------|
+| OpenAPI document | `fastddd.web.openapi.enabled` | `springdoc.api-docs.enabled` | `true` |
+| swagger-ui | — | `springdoc.swagger-ui.enabled` | `true` |
+| knife4j page | `fastddd.web.knife4j.enabled` | — | `true` |
+| Enhancement | `fastddd.web.knife4j.enhance` | `knife4j.enable` | `false` |
+| Production shield | `fastddd.web.knife4j.production` | `knife4j.production` | `false` |
+| Basic auth | `fastddd.web.knife4j.basic.enable`, `.username`, `.password` | `knife4j.basic.enable`, `.username`, `.password` | off |
+| Page settings | `fastddd.web.knife4j.setting.<name>` | `knife4j.setting.<name>` | unset |
+
+What "off" means:
+
+- **OpenAPI document off**: `/v3/api-docs` and everything below it (every group, yaml, `swagger-config`) returns 404 with an empty body; the knife4j page goes off with it, and so does swagger-ui (it cannot work without the document; it is switched off even when `springdoc.swagger-ui.enabled=true` is written explicitly, and the startup log says so).
+- **swagger-ui off**: `/swagger-ui.html` and `/swagger-ui/**` return 404; the knife4j page keeps working.
+- **knife4j page off**: `/doc.html` returns 404; the OpenAPI document and swagger-ui are unaffected. If a controller or a route function of the application handles that address, the application's handler wins. If the application ships its own `doc.html` in a static resource directory, it is only served when that directory comes before knife4j's page: in the default static locations `classpath:/META-INF/resources/` comes first, and that is where knife4j's page lives. To serve your own page, put your own directory first in `spring.web.resources.static-locations`.
+
+Rules:
+
+1. **One setting, one place.** Writing it once is enough; writing the same value on both sides is fine; writing different values makes the application fail to start, and the message names both keys.
+2. **Enhancement switches itself on.** Configuring the production shield, Basic auth or any page setting switches enhancement on, so `enhance: true` is not needed. Switching enhancement explicitly off (`enhance: false` or `knife4j.enable: false`) next to such a configuration fails startup. So does asking for enhancement without knife4j on the classpath.
+3. **Basic auth needs credentials.** With `basic.enable=true` a username and a password are mandatory, otherwise the application fails to start (without them knife4j falls back to a built-in default account). Pass the password through an environment variable (`FASTDDD_WEB_KNIFE4J_BASIC_PASSWORD`) instead of committing it.
+4. **With the OpenAPI document off, everything else goes off with it.** swagger-ui, enhancement, the production shield, Basic auth and page settings all need the document. A warning in the startup log names the configuration that has no effect.
+5. **Mistakes are reported at startup**: the value of a switch must be `true` or `false`, in either spelling (`yes`, `on` and `1` used to be read as true by Spring Boot; now the startup fails and says so). A page setting in the framework spelling (`fastddd.web.knife4j.setting.*`) must have a `true`/`false` value when it is a boolean, and its name must be one of knife4j's setting names. `language` must be Chinese (`zh-CN`) or English (`en-US`) in either spelling. How it is spelled is lenient: case, `-` versus `_` and surrounding whitespace do not matter, and any spelling Spring Boot binds for knife4j's enum is accepted (`zh.cn`, `ZH_CN`, `E.N`) (those are the only two languages knife4j has; any other value cannot be bound by knife4j itself, so the startup fails and says so); a blank value counts as not configured and the startup log says so (Spring Boot treats a blank enum value as not set). All problems are listed in one message. A boolean page setting in knife4j's own spelling (`knife4j.setting.*`) written as `yes` or `on` is bound by Spring Boot's own rules; written blank it cannot be bound and the application does not start. A misspelled setting name, or a setting written as a list, is neither read nor reported by knife4j itself; the startup log says that it has no effect. A page setting takes one value.
+
+Page setting names are knife4j's own, for example `enable-version`, `enable-footer`, `enable-footer-custom`, `footer-custom-content`, `enable-home-custom`, `home-custom-path`, `home-custom-location`, `enable-swagger-models`, `enable-debug`, `enable-search`, `enable-open-api`, `enable-group`, `enable-dynamic-parameter`, `language`. Only the settings you configure change; the rest keep the knife4j page defaults. `home-custom-location` is the markdown content of the home page itself, written directly in the configuration; when both `enable-home-custom` and `home-custom-path` are set, knife4j replaces it with that file's content. Both `home-custom-location` and `home-custom-path` need `enable-home-custom: true` before the home page shows your content; that is a rule of the knife4j page itself. With `fastddd.web.knife4j.setting.enable=false` the framework side's page settings are ignored as a whole. `language` accepts `en-US` as well as `EN`: knife4j cannot bind `en-US` itself (its enum constant is named `EN`), the framework converts it.
+
+A few things follow Spring Boot's and knife4j's own rules, and the framework goes along with them:
+
+- **In configuration files, use the dotted spelling** (`knife4j.enable`; camelCase works too). The environment variable spelling (`KNIFE4J_ENABLE`) is recognised by Spring Boot only in real environment variables. Written in a configuration file it is not read, neither by Spring Boot nor by the framework, and the startup log says so.
+- **Spell environment variables all in upper case** (`KNIFE4J_ENABLE=true`, the spelling the Spring Boot documentation uses). A name in mixed case (`Knife4j_Enable`, which is what `set Knife4j_Enable=true` creates on Windows) is read as well: Spring Boot splits an environment variable name at the underscores, lower-cases each part and matches that against the dotted name, whatever the letter case. The Spring Boot documentation only describes the all-upper-case spelling, so keep to it in new projects.
+- **A name Spring Boot cannot read is reported in the startup log.** After Spring Boot splits an environment variable name at the underscores, the number of parts has to match the dotted name: with a part such as `enable-search` spelled `ENABLE_SEARCH`, one more underscore inside it (`KNIFE4J_SETTING__ENABLE_SEARCH`) makes the name unreadable. The framework does not count it as a configured setting, and the log says which name to use instead. When several spellings of one setting exist at the same time (on Linux `Knife4j_Setting_EnableSearch` and `KNIFE4J_SETTING_ENABLE_SEARCH` can both be set), the value Spring Boot reads is the one that counts; a value written as a placeholder (`enable-search: ${KNIFE4J_ENABLE_SEARCH:false}`) counts with its resolved value. A variable whose name cannot be read but that only feeds a `${…}` placeholder does take effect (a placeholder looks the name up as it is, well-formed or not); when you rename it as the log suggests, change the name inside the placeholder too.
+- **What is checked is the configuration read at startup.** Configuration added afterwards, by `@PropertySource` or by Spring Cloud's bootstrap context, takes part neither in the comparison of the two spellings nor in filling the missing side. A conflict that only shows up then is written to the startup log.
+- **A `HandlerMapping` the application registers itself needs an earlier order** to come before the framework's intercept. Without one it is ordered last by default, and the address it handles is answered with 404. Controllers and route functions need nothing.
+- **The production shield and Basic auth match their rules against the complete request address**, context path and servlet path included. With a context path or a servlet path configured, the rules in `knife4j.basic.include` have to match the complete request address, otherwise the application fails to start. The servlet path is the one from `spring.mvc.servlet.path`: an application that maps its own `DispatcherServlet` differently gets an address computed by the framework that differs from the real one.
+- **With the production shield or Basic auth on, `/doc.html` is answered by knife4j's filter first** (a single "no permission" line, or a request for credentials), even when the knife4j page is switched off.
+
+### Three typical uses
+
+Development: enhancement on, with some page customisation:
+
+```yaml
+fastddd:
+  web:
+    knife4j:
+      enhance: true
+      setting:
+        enable-version: true
+        enable-footer-custom: true
+        footer-custom-content: "© 2026 example.com"
+```
+
+Production: keep the pages but return no document content (`/doc.html` and everything under `/swagger-ui` and `/v3/api-docs` answer with a single "no permission" line):
+
+```yaml
+fastddd:
+  web:
+    knife4j:
+      production: true
+```
+
+Production: switch it off entirely (document addresses and the knife4j page return 404):
+
+```yaml
+fastddd:
+  web:
+    openapi:
+      enabled: false
+    knife4j:
+      enabled: false
+```
+
+### Built-in `openapi` profile
+
+`spring.profiles.include=openapi` activates a configuration shipped inside the framework jar: enhancement on; home page replaced by the framework's introduction; versions shown in the endpoint list; footer replaced with FastDDD's copyright line; the "Open" tab hidden; swagger-ui starts on the `default` group and shows request duration and operationId.
+
+Mind its precedence. It sits at the same location as the `application.yml` inside the application jar (the root of the class path), and Spring Boot's rule is that at one location a profile-specific file overrides the files without a profile. So it overrides settings of the same name in the application's `application.yml`: `fastddd.web.knife4j.enhance: false` written there has no effect; the profile's `true` does. Configuration files outside the application jar (an `application.yml` next to the jar, a file named by `spring.config.additional-location`) are at locations that come first and override it in turn. Write a setting on one side only: with `enhance: false` written outside the jar while the page settings here remain, the application fails to start and says to remove that `false` or those settings. To change a few of its values, there are three ways:
+
+- Put what the application changes into another profile that comes after it, for example `spring.profiles.include=openapi,my-docs` plus an `application-my-docs.yml`; the later profile wins.
+- Ship your own `application-openapi.yml` in the application (in the application's `src/main/resources`, or next to the jar); it takes precedence over the framework's. Spring Boot reads only the first one it finds and does not merge the two, so copy the whole file and change the values in it.
+- Use environment variables, command line arguments or `SPRING_APPLICATION_JSON`; they take precedence over all configuration files.
+
+### Server address in the document
+
+The server address in the document (OpenAPI `servers`) is where swagger-ui's Try it out sends requests. Left unconfigured, springdoc generates one from the address of the request (scheme, host and port), so swagger-ui uses whatever address the application is reachable under, whatever the port or domain; knife4j's debug tab uses the page's own address as well. Configure it only when the document should point somewhere else:
+
+```yaml
+fastddd:
+  web:
+    openapi:
+      server:
+        url: https://api.example.com
+        description: Staging
+```
+
+### With the security module
+
+The default permit list of `fast-ddd-security-starter` (`fastddd.security.http.permit-all-paths`) contains the documentation addresses (`/doc.html`, `/v3/api-docs/**`, `/swagger-ui/**`) and `/webjars/**` (since 1.1.4; the 1.1.3 default did not have it), so the document and the knife4j page need no token. An application that writes its own list replaces the default and has to include `/webjars/**`: the scripts and styles of the knife4j page live under it, and without it the page opens, its scripts and styles are answered with 401, and the page stays empty. A request passes the security module first and is then handled by knife4j's filters for the production shield and Basic auth. Therefore:
+
+- The production shield and Basic auth only cover addresses that pass the permit list. After changing the document address (`springdoc.api-docs.path`), add the new address to the permit list; with the production shield on and a non-default document address, knife4j's shield cannot cover it and the application fails to start.
+- To keep the endpoint list out of reach in production, switch the document off as shown above: the addresses are in the permit list, but all they return is 404.
+
+### Upgrading from 1.1.3
+
+- `fastddd.web.openapi.enabled=false` and `fastddd.web.knife4j.enabled=false` used to unregister only the framework's own configuration, while `/v3/api-docs` and `/doc.html` stayed reachable; they now really switch things off (404).
+- The enhancement switch, production shield, Basic auth and page settings under `fastddd.web.knife4j.*` used to have no effect; they take effect now. knife4j's own spelling (`knife4j.enable`, `knife4j.production`, `knife4j.basic.*`, `knife4j.setting.*`) keeps working, but the two sides must not carry different values: the application fails to start and the message names the conflicting keys. Clean up configurations that were written on both sides with different values and went unnoticed.
+- The following configurations used to start silently and now fail to start, with every problem listed in one message: different values on the two sides; Basic auth switched on without username and password (knife4j used to fall back to its built-in account); enhancement explicitly switched off while a production shield, Basic auth or page settings are configured; production shield or Basic auth on while the document address is not the default one (knife4j cannot protect it); a context path or a servlet path configured while the rules in `knife4j.basic.include` do not match the complete request address.
+- Applications that configured only `knife4j.production`, `knife4j.basic.*` or `knife4j.setting.*` without `knife4j.enable`: enhancement now switches itself on. Before, page settings had no effect in that setup (they need the enhancement), while the production shield and Basic auth were active.
+- `knife4j.setting.language: en-US` (the spelling in knife4j's documentation) used to make the application fail to start with the enhancement on (knife4j cannot bind it); it works now.
+- These settings written in the environment variable spelling inside a configuration file (`KNIFE4J_ENABLE: true`) are reported in the startup log as having no effect. Before, nothing happened at all.
+- Applications that use the knife4j page and write their own `fastddd.security.http.permit-all-paths`: the list has to contain `/webjars/**`, otherwise the page opens, its scripts and styles are answered with 401, and the page stays empty (the same on 1.1.3).
+- The default of `Knife4jProperties.enhance` changed from `true` to `false`, matching what actually happened.
+- The built-in `openapi` profile was rewritten: `springdoc.group-configs` (springdoc builds the same groups again from it, duplicating the three groups the framework defines) and `springdoc.swagger-ui.config-url` (it leaves both pages without a group list) were removed.
+- The server address in the document used to be `http://localhost:8080` even when nothing was configured (the profile repeated it): on any port other than 8080, swagger-ui's Try it out sent its requests to that address. It is written only when `fastddd.web.openapi.server.url` is configured; otherwise springdoc generates it from the address of the request. With only `url` configured and no `description`, the document no longer carries the "development environment" description.
+
+---
+
 ## Security Module (fast-ddd-security-starter)
 
 ### Quick Integration Guide
@@ -1206,7 +1336,8 @@ mybatis-plus:
 | `fastddd.search` | search | Full-text search (backend: sql/meilisearch, SQL full-text strategy, Meilisearch connection settings, per-index customization) |
 | `fastddd.jackson` | web | JSON serialization (date format, Long→String). ⚠️ **Off by default**: `FastDddJacksonAutoConfiguration` is class-level `@ConditionalOnProperty(enabled, matchIfMissing=false)`; it assembles only with `fastddd.jackson.enabled=true`, otherwise neither Long→String nor the date format takes effect |
 | `fastddd.web.response-wrapper` | web | Automatic ApiResponse wrapping. ⚠️ **Off by default**: requires `fastddd.web.response-wrapper.enabled=true`; otherwise Controllers that return raw DTOs miss the `{code,data}` envelope (the `@EnableApiResponseWrapper` annotation is `@Deprecated` as a pure marker and no longer assembles anything) |
-| `fastddd.web.knife4j` | web | Knife4j/Swagger documentation. `compatibility-layer` (default `true`): the compatibility layer that lets knife4j 4.5.0's enhancement mode (`knife4j.enable=true`) run on springdoc 2.8; set it to `false` to switch the layer off. With `springdoc.swagger-ui.enabled=false` (knife4j page only) the framework serves `/v3/api-docs/swagger-config` itself, so the knife4j page still loads its group list (as long as `springdoc.swagger-ui.config-url` is left unset: once it is set, springdoc writes no group list) |
+| `fastddd.web.openapi` | web | Title, description, version, contact, license and server of the OpenAPI document (`title`, `description`, `version`, `contact.*`, `license.*`, `server.*`) plus the master switch `enabled` (default `true`; the same setting as `springdoc.api-docs.enabled`). Switched off, the document addresses and the knife4j page return 404. See [API Documentation and knife4j](#api-documentation-and-knife4j-fast-ddd-web) |
+| `fastddd.web.knife4j` | web | knife4j page (`/doc.html`), enhancement (`enhance`), production shield (`production`), Basic auth (`basic.*`) and page settings (`setting.*`). The same settings as knife4j's own `knife4j.*` under the framework's spelling: writing them once is enough, different values on the two sides fail startup. Also `compatibility-layer` (default `true`): the compatibility layer that lets knife4j 4.5.0's enhancement mode (`knife4j.enable=true`) run on springdoc 2.8; set it to `false` to switch the layer off. With `springdoc.swagger-ui.enabled=false` (knife4j page only) the framework serves `/v3/api-docs/swagger-config` itself, so the knife4j page still loads its group list (as long as `springdoc.swagger-ui.config-url` is left unset: once it is set, springdoc writes no group list). See [API Documentation and knife4j](#api-documentation-and-knife4j-fast-ddd-web) |
 | `fastddd.monitor.sql` | monitor | SQL monitoring (slow-query threshold, Prometheus) |
 | `fastddd.ai` | ai | AI module switch |
 | `fastddd.analyzer` | analyzer | Smart table analysis (strategies, weights) |

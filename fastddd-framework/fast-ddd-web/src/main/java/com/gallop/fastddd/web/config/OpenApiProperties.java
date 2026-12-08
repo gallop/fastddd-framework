@@ -163,11 +163,15 @@ public class OpenApiProperties {
     }
 
     /**
-     * 服务器信息
+     * 服务器信息。
+     *
+     * <p>{@code url} 不配置（或者配置成空白）时，文档里不写服务器地址（{@code servers}）：swagger-ui 的 Try it out
+     * 和 knife4j 的调试用的都是页面自己的地址，应用换端口、换域名都不受影响。需要让文档指向别的地址时再配置，
+     * 配了地址才会写进文档。
      */
     public static class Server {
-        private String url = "http://localhost:8080";
-        private String description = "开发环境";
+        private String url = "";
+        private String description = "";
 
         public String getUrl() {
             return url;
