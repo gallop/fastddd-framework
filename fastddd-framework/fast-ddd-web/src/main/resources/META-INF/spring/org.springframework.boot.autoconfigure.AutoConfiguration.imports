@@ -1,2 +1,3 @@
 com.gallop.fastddd.web.FastDddWebAutoConfiguration
 com.gallop.fastddd.web.config.FastDddJacksonAutoConfiguration
+com.gallop.fastddd.web.config.Knife4jSpringDocCompatAutoConfiguration

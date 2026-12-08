@@ -114,6 +114,14 @@ class SecurityIntegrationTest {
     }
 
     @Test
+    void testWebJarsResourceWithoutToken() throws Exception {
+        // knife4j 的 doc.html 依赖 /webjars/** 下的 js、css；默认安全链必须放行，否则文档页白屏
+        mockMvc.perform(get("/webjars/fastddd-test-probe/1.0/probe.js"))
+                .andExpect(status().isOk())
+                .andExpect(content().string("// FastDDD test probe standing in for a webjars static resource"));
+    }
+
+    @Test
     void testInvalidToken() throws Exception {
         mockMvc.perform(get("/api/test/secured")
                         .header("Authorization", "Bearer invalid.token.here"))
