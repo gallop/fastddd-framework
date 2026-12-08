@@ -65,7 +65,7 @@
 - 受 Git 跟踪的 `application*.yml` 只允许环境变量占位符，例如 `${JWT_SECRET}`；提交无敏感值的 `.env.example`，实际 `.env` 必须被忽略。
 - 密码、JWT、LLM Key、RSA 私钥不得进入 Git、日志、文档、测试断言或生成命令。HS512 的 `JWT_SECRET` 至少 64 个 UTF-8 字节。
 - YAML 顶层键必须唯一；Boot 3.5 会拒绝重复键。
-- 启用 Security 时，最小化 `permit-all-paths`；不要使用宽泛的 `/api/auth/**`。所有写端点须明确鉴权责任。
+- 启用 Security 时，没有特殊需要就不配置 `permit-all-paths`（默认白名单已经够用）；确实要配置时记得它是整体替换默认白名单，不要使用宽泛的 `/api/auth/**`。所有写端点须明确鉴权责任。
 - Redis、MQ、搜索、LLM 等均为可选能力；未启用时不得保留无效连接配置，也不得把本地替代服务当成生产验收。
 
 ## 5. 新项目最小验证

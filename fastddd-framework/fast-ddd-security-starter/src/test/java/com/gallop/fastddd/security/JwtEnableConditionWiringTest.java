@@ -12,6 +12,7 @@ import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.env.StandardEnvironment;
 import org.springframework.security.web.SecurityFilterChain;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -27,8 +28,8 @@ import static org.mockito.Mockito.mock;
  *       （{@link AuthController}），上下文正常启动；最小消费者无需 secret 即可运行。</li>
  *   <li><b>disabled 下消费方自定义安全链胜出</b>：框架不再装配自己的 SecurityFilterChain，
  *       消费方提供的链成为唯一链。</li>
- *   <li><b>enabled fail-fast</b>：启用状态下，secret 缺失/过短/明显占位符值一律拒绝启动，
- *       并在异常消息中指明配置路径 {@code fastddd.security.jwt.secret}。</li>
+ *   <li><b>enabled fail-fast</b>：启用状态下，secret 缺失/没解析的占位符/过短/明显占位符值
+ *       一律拒绝启动，并在异常消息中指明配置路径 {@code fastddd.security.jwt.secret}。</li>
  * </ol>
  *
  * <p>本测试替代原先 {@code @Disabled} 的 {@code SecurityIntegrationTest}，以切片方式覆盖
@@ -111,6 +112,28 @@ class JwtEnableConditionWiringTest {
                         assertThat(context).hasSingleBean(JwtTokenProvider.class);
                     });
         }
+
+        @Test
+        @DisplayName("enabled=true + secret 写成 ${变量} 且变量有值 → 解析后正常装配")
+        void resolvedPlaceholderSecret_wiresJwtBeans() {
+            // 变量有值时占位符在绑定前就解析掉了，不能被「没解析的占位符」检查误伤。
+            // 解析出来的值里带一个单独的 $：它不是占位符，同样要正常装配
+            String variable = "FASTDDD_WIRING_RESOLVED_JWT_SECRET";
+            String resolved = VALID_TEST_SECRET + "$";
+            enabledRunner
+                    .withInitializer(context -> context.getEnvironment().getPropertySources()
+                            .remove(StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME))
+                    .withPropertyValues(
+                            variable + "=" + resolved,
+                            "fastddd.security.jwt.enabled=true",
+                            "fastddd.security.jwt.secret=${" + variable + "}")
+                    .run(context -> {
+                        assertThat(context).hasNotFailed();
+                        assertThat(context).hasSingleBean(JwtSigner.class);
+                        assertThat(context).hasSingleBean(JwtTokenProvider.class);
+                        assertThat(context.getBean(JwtProperties.class).getSecret()).isEqualTo(resolved);
+                    });
+        }
     }
 
     @Nested
@@ -141,6 +164,28 @@ class JwtEnableConditionWiringTest {
                         assertThat(rootCauseMessage(context.getStartupFailure()))
                                 .contains("fastddd.security.jwt.secret")
                                 .contains("64");
+                    });
+        }
+
+        @Test
+        @DisplayName("secret 是没解析的占位符（环境变量没设置）→ 启动失败，并指出该变量没有设置")
+        void unresolvedPlaceholderSecret_failsFast() {
+            // 环境变量没设置时，Spring Boot 把 ${JWT_SECRET} 原样绑定进来；
+            // 以前报的是「至少 64 字节」，让人以为密钥太短。
+            // 开发者的机器上可能正好导出了 JWT_SECRET（集成指南就是这么建议的）：
+            // 这里把系统环境变量整个拿掉，导出过 JWT_SECRET 的机器上测到的仍然是「变量没设置」
+            enabledRunner
+                    .withInitializer(context -> context.getEnvironment().getPropertySources()
+                            .remove(StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME))
+                    .withPropertyValues(
+                            "fastddd.security.jwt.enabled=true",
+                            "fastddd.security.jwt.secret=${JWT_SECRET}")
+                    .run(context -> {
+                        assertThat(context).hasFailed();
+                        assertThat(rootCauseMessage(context.getStartupFailure()))
+                                .contains("JWT_SECRET")
+                                .contains("not set")
+                                .doesNotContain("64");
                     });
         }
 
