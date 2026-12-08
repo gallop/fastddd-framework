@@ -521,6 +521,14 @@ fastddd:
         description: Staging
 ```
 
+### Caching of the page
+
+The knife4j page (`/doc.html`) is always checked with the server for a newer version; the page's own static files (`/webjars/js/**`, `/webjars/css/**`, `/webjars/fonts/**`, `/webjars/img/**`: scripts, styles, fonts and images, more than 2 MB in total) are cached by the browser for 7 days. Their file names carry a content hash (`app.c31badf5.js`): when knife4j is upgraded the names change, so nothing cached ever goes stale. After a backend upgrade, reload a knife4j page that is already open: the old page asks for file names that no longer exist.
+
+Other files under `/webjars/` get no caching time and, as before, are served by the `/webjars/**` mapping the framework registers: files of other webjars, the application's own, and knife4j's `webjars/oauth/` used by the debug tab for OAuth2 (no hash in the file names).
+
+When `spring.web.resources.cache.cachecontrol` (which wins if both are set) or `spring.web.resources.cache.period` is configured, these directories follow it, like the static resource mapping Spring Boot registers itself. The same holds with the security module on: Spring Security writes a `Cache-Control` header that forbids caching (`no-store`) on every response by default and leaves these files alone, because they carry their own; every other response keeps Spring Security's default.
+
 ### With the security module
 
 The default permit list of `fast-ddd-security-starter` (`fastddd.security.http.permit-all-paths`) contains the documentation addresses (`/doc.html`, `/v3/api-docs/**`, `/swagger-ui/**`) and `/webjars/**` (since 1.1.4; the 1.1.3 default did not have it), so the document and the knife4j page need no token. An application that writes its own list replaces the default and has to include `/webjars/**`: the scripts and styles of the knife4j page live under it, and without it the page opens, its scripts and styles are answered with 401, and the page stays empty. A request passes the security module first and is then handled by knife4j's filters for the production shield and Basic auth. Therefore:
@@ -537,6 +545,7 @@ The default permit list of `fast-ddd-security-starter` (`fastddd.security.http.p
 - `knife4j.setting.language: en-US` (the spelling in knife4j's documentation) used to make the application fail to start with the enhancement on (knife4j cannot bind it); it works now.
 - These settings written in the environment variable spelling inside a configuration file (`KNIFE4J_ENABLE: true`) are reported in the startup log as having no effect. Before, nothing happened at all.
 - Applications that use the knife4j page and write their own `fastddd.security.http.permit-all-paths`: the list has to contain `/webjars/**`, otherwise the page opens, its scripts and styles are answered with 401, and the page stays empty (the same on 1.1.3).
+- The scripts, styles, fonts and images of the knife4j page now carry a caching time (`Cache-Control: max-age=604800, public`) and `/doc.html` carries `no-cache`; with the security module on these responses no longer carry Spring Security's `no-store`, `Pragma` and `Expires`, other responses are unchanged.
 - The default of `Knife4jProperties.enhance` changed from `true` to `false`, matching what actually happened.
 - The built-in `openapi` profile was rewritten: `springdoc.group-configs` (springdoc builds the same groups again from it, duplicating the three groups the framework defines) and `springdoc.swagger-ui.config-url` (it leaves both pages without a group list) were removed.
 - The server address in the document used to be `http://localhost:8080` even when nothing was configured (the profile repeated it): on any port other than 8080, swagger-ui's Try it out sent its requests to that address. It is written only when `fastddd.web.openapi.server.url` is configured; otherwise springdoc generates it from the address of the request. With only `url` configured and no `description`, the document no longer carries the "development environment" description.
