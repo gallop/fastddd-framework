@@ -567,7 +567,7 @@ When running `spring-boot:run` from a standalone launcher module, first complete
 - [ ] API documentation endpoints are reachable (SpringDoc 2.8.17 / Knife4j 4.5.0: `/v3/api-docs`, `/doc.html`).
 - [ ] Security authentication (JWT / verification code) flows work (fast-ddd-security-starter).
 - [ ] Monitoring metrics (`/actuator/prometheus`, Micrometer 1.15.12) output correctly.
-- [ ] The code generation plugin works (only if the project actually uses it): `./mvnw io.github.gallop.fastddd:fastddd-maven-plugin:1.0.0:help`.
+- [ ] The code generation plugin works (only if the project actually uses it): `./mvnw io.github.gallop.fastddd:fastddd-maven-plugin:1.0.7:help`.
 - [ ] Full regression of the project's own core business use cases (business-side led).
 
 ---

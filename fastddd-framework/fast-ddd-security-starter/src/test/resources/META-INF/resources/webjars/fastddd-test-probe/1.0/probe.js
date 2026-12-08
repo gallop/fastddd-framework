@@ -1,0 +1,1 @@
+// FastDDD test probe standing in for a webjars static resource

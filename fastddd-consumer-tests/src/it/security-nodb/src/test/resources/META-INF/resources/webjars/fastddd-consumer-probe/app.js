@@ -1,0 +1,1 @@
+// FastDDD consumer probe standing in for a webjars static resource
