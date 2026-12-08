@@ -15,6 +15,7 @@ import java.nio.charset.StandardCharsets;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
@@ -26,7 +27,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  *
  * <p>回归背景（issue #9）：{@code byte[]} 被 Jackson 转成 base64 字符串、springdoc 的
  * {@code /v3/api-docs/swagger-config} 被包成 {@code {code,message,data}}，knife4j 读不到文档，
- * 页面只剩空壳并提示「文档请求异常」。
+ * 页面只剩空壳并提示「文档请求异常」。返回 String 的接口被要求 text/plain 时，选中的是只能写字符串的
+ * StringHttpMessageConverter，接口 500。
  *
  * @author gallop
  * @since 2026-12-05
@@ -38,6 +40,7 @@ class RawBodyWithWrapperEnabledTest {
     private static final String WRAPPED_OBJECT_ENDPOINT = "/test/wrapper/object";
     private static final String BYTES_ENDPOINT = "/test/wrapper/bytes";
     private static final String BYTES_ECHO_ENDPOINT = "/test/wrapper/bytes/echo";
+    private static final String STRING_ENDPOINT = "/test/wrapper/string";
     private static final byte[] RAW_JSON = "{\"raw\":true}".getBytes(StandardCharsets.UTF_8);
 
     @Autowired
@@ -86,6 +89,60 @@ class RawBodyWithWrapperEnabledTest {
                 .andReturn().getResponse().getContentAsByteArray();
 
         assertThat(body).as("@RequestBody byte[] 应拿到原始请求体").isEqualTo(RAW_JSON);
+    }
+
+    @Test
+    void stringEndpointShouldReturnRawTextWhenClientAsksForTextPlain() throws Exception {
+        // 客户端明确要 text/plain 时，响应由 StringHttpMessageConverter 写出；信封对象写不进去，
+        // 修复前是 500（ApiResponse cannot be cast to String）
+        MvcResult result = mockMvc.perform(get(STRING_ENDPOINT).accept(MediaType.TEXT_PLAIN))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.TEXT_PLAIN))
+                .andReturn();
+
+        assertThat(result.getResponse().getContentAsString())
+                .as("客户端要 text/plain 时返回原始字符串，不套信封")
+                .isEqualTo("Hello ApiResponse Wrapper");
+    }
+
+    @Test
+    void stringEndpointShouldReturnRawTextWhenClientAsksForJsonWithSuffix() throws Exception {
+        // application/problem+json 轮不到框架自带的 Jackson 转换器（它只认 application/json），
+        // 选中的是 StringHttpMessageConverter：修复前同样把字符串换成信封，接口 500
+        MediaType problemJson = MediaType.parseMediaType("application/problem+json");
+        MvcResult result = mockMvc.perform(get(STRING_ENDPOINT).accept(problemJson))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(problemJson))
+                .andReturn();
+
+        assertThat(result.getResponse().getContentAsString())
+                .as("选中的是 StringHttpMessageConverter 时返回原始字符串，不套信封")
+                .isEqualTo("Hello ApiResponse Wrapper");
+    }
+
+    @Test
+    void objectEndpointShouldStillBeWrappedWhenClientAcceptsJsonWithSuffix() throws Exception {
+        // 对象返回值遇到 application/problem+json 时选中的是 JSON 转换器，信封写得进去，照常包装
+        JsonNode envelope = objectMapper.readTree(mockMvc.perform(
+                        get(WRAPPED_OBJECT_ENDPOINT).accept(MediaType.parseMediaType("application/problem+json")))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString());
+
+        assertThat(envelope.at("/code").asInt(Integer.MIN_VALUE))
+                .as("对象返回值遇到带 +json 后缀的类型时仍包成信封").isEqualTo(200);
+        assertThat(envelope.at("/data/name").asText("")).isEqualTo("自动包装测试");
+    }
+
+    @Test
+    void stringEndpointShouldStillBeWrappedWhenClientAcceptsJson() throws Exception {
+        MvcResult result = mockMvc.perform(get(STRING_ENDPOINT).accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        JsonNode envelope = objectMapper.readTree(result.getResponse().getContentAsString());
+        assertThat(envelope.at("/code").asInt(Integer.MIN_VALUE))
+                .as("客户端要 JSON 时仍包成信封").isEqualTo(200);
+        assertThat(envelope.at("/data").asText("")).isEqualTo("Hello ApiResponse Wrapper");
     }
 
     @Test

@@ -3,7 +3,8 @@
   WEB-002 验收场景②：显式 opt-in（fastddd.web.response-wrapper.enabled=true +
   fastddd.jackson.enabled=true）→ 响应包装与 Jackson 扩展生效。MockMvc 断言响应 = ApiResponse 信封
   {code:200, data:{id:"<字符串>", time:"yyyy-MM-dd HH:mm:ss"}}，证明 opt-in 后行为。
-  issue #9 回归：byte[] 端点和 springdoc 的 swagger-config 不被包装，原样输出。
+  issue #9 回归：byte[] 端点和 springdoc 的 swagger-config 不被包装，原样输出；
+  返回 String 的接口被要求 text/plain 时返回原始字符串（不是 500）。
   无安全模块回归：/v3/api-docs 返回文档本身（不是信封，也不是 500）。
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
