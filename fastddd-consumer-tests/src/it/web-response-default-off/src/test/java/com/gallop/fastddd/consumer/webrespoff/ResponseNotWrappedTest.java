@@ -1,5 +1,7 @@
 package com.gallop.fastddd.consumer.webrespoff;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -62,9 +64,6 @@ class ResponseNotWrappedTest {
 
     /**
      * 回归（issue #9）：{@code byte[]} 是原始响应体，应原样输出，不能变成 base64 字符串。
-     *
-     * <p>springdoc 的 {@code /v3/api-docs} 也是这种返回类型，但它在本场景受另一个缺陷影响
-     * （不含安全模块时接口返回 500），所以这里用业务端点锁定同一条转换器约定。
      */
     @Test
     void shouldReturnByteArrayBodyAsIs() throws Exception {
@@ -73,5 +72,24 @@ class ResponseNotWrappedTest {
                 .andReturn().getResponse().getContentAsByteArray();
 
         org.assertj.core.api.Assertions.assertThat(body).isEqualTo(DemoController.RAW_JSON);
+    }
+
+    /**
+     * 回归（issue #9 + 没有安全模块时文档接口 500）：springdoc 的 {@code /v3/api-docs} 返回 {@code byte[]}，
+     * 本场景没有引入 Spring Security，接口文档也必须能正常打开，且是文档本身而不是 base64 字符串。
+     *
+     * <p>场景配置里的 {@code fastddd.web.openapi.enabled=false} 只关闭框架自己的 OpenAPI 配置，
+     * springdoc 的 {@code /v3/api-docs} 端点仍然注册，所以这里可以直接请求它。
+     */
+    @Test
+    void shouldReturnOpenApiDocumentAsJson() throws Exception {
+        String body = mockMvc.perform(MockMvcRequestBuilders.get("/v3/api-docs"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+
+        JsonNode document = new ObjectMapper().readTree(body);
+        org.assertj.core.api.Assertions.assertThat(document.isObject())
+                .as("/v3/api-docs 应返回文档本身，而不是 base64 字符串").isTrue();
+        org.assertj.core.api.Assertions.assertThat(document.has("paths")).isTrue();
     }
 }

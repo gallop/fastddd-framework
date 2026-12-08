@@ -7,8 +7,6 @@ import com.gallop.fastddd.web.response.ApiResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.AccessDeniedException;
-import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.BindException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.HttpMediaTypeNotAcceptableException;
@@ -21,6 +19,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -32,12 +31,27 @@ import java.util.stream.Collectors;
  * 仅在 classpath 存在 application 时装配。本类不再持有对 application 包任何类型的引用，
  * 故 fast-ddd-web 可在无 fast-ddd-application 的 classpath 下启动。
  *
+ * <p>Spring Security 异常（spring-boot-starter-security 是 optional 依赖）的透传保留在本类：
+ * 由 {@link #handleRuntimeException} 在运行时按类名识别后原样抛出。本类不在注解或签名里引用任何
+ * Spring Security 的类型：否则类路径上没有它时，springdoc 解析 {@code @ExceptionHandler} 声明的
+ * 异常类型会失败，接口文档返回 500。
+ *
  * @author FastDDD Framework Team
  * @version 1.0.0-jdk21 - WEB-001 抽离 CQRS 异常处理至 CqrsExceptionAdvice
  */
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    /**
+     * Spring Security 的两个异常基类，只记录类名。
+     *
+     * <p>fast-ddd-web 对 Spring Security 是 optional 依赖，本类不能在注解或签名里引用这些类型
+     * （原因见类注释），所以按类名沿继承链判断。
+     */
+    private static final Set<String> SECURITY_EXCEPTION_TYPES = Set.of(
+            "org.springframework.security.access.AccessDeniedException",
+            "org.springframework.security.core.AuthenticationException");
 
     /**
      * 处理业务异常
@@ -162,10 +176,22 @@ public class GlobalExceptionHandler {
     }
     
     /**
-     * 处理运行时异常
+     * 处理运行时异常。
+     *
+     * <p>安全异常必须先于这里的兜底被原样抛出：方法安全拒绝（{@code @PreAuthorize} 抛出的
+     * AccessDeniedException）和认证异常都是 RuntimeException，一旦被兜底成 500，就轮不到
+     * Spring Security 的 {@code ExceptionTranslationFilter}，安全模块配置的
+     * {@code AccessDeniedHandler/AuthenticationEntryPoint} 对这条路径就成了死代码。
+     *
+     * <p>识别放在兜底方法里按类名进行，而不是为安全异常单独声明 {@code @ExceptionHandler}：
+     * 这样本类不必引用 Spring Security 的类型，advice 的数量和顺序也不变，应用自己的异常处理器
+     * 仍然优先。只看异常本身、不沿 cause 链识别，被其他异常包住的安全异常仍按普通运行时异常处理。
      */
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<ApiResponse<Void>> handleRuntimeException(RuntimeException e, HttpServletRequest request) {
+        if (isSecurityException(e)) {
+            throw e;
+        }
         log.error("Runtime exception occurred at {}: {}", request.getRequestURI(), e.getMessage(), e);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(ApiResponse.failure(500, Messages.get("web.error.runtime")));
@@ -192,17 +218,29 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * 安全异常透传（ECO-006B 修复）。
+     * 原样重抛传入的异常。
      *
-     * <p>方法安全拒绝（{@code @PreAuthorize} 抛出的 {@link AccessDeniedException}，是
-     * RuntimeException 子类）与认证异常若被本 advice 的 RuntimeException/Exception 兜底捕获，
-     * 会先于 Spring Security 的 {@code ExceptionTranslationFilter} 被吞成 500，
-     * 安全模块配置的 {@code AccessDeniedHandler/AuthenticationEntryPoint}（403/401 信封）
-     * 对该路径成为死代码。此处按 Spring Security 官方指引原样重抛，
-     * 交还过滤链统一产出 403/401。必须保持最精确匹配（精确类型优先于兜底）。</p>
+     * @deprecated 不再作为 {@code @ExceptionHandler} 注册：安全异常由
+     * {@link #handleRuntimeException} 按类名识别后直接抛出，不再经过本方法，所以子类对本方法的覆盖
+     * 不会生效。保留本方法是为了 Java API 与行为兼容，框架不再调用它。
+     * @param e 要原样抛出的异常
+     * @throws Exception 始终是传入的异常本身
      */
-    @ExceptionHandler({AccessDeniedException.class, AuthenticationException.class})
+    @Deprecated
     public void rethrowSecurityExceptions(Exception e) throws Exception {
         throw e;
+    }
+
+    /**
+     * 异常本身是否是 Spring Security 的安全异常（按类名沿继承链判断，不看 cause 链）。
+     */
+    private static boolean isSecurityException(Throwable e) {
+        for (Class<?> type = e.getClass(); type != null && Throwable.class.isAssignableFrom(type);
+                type = type.getSuperclass()) {
+            if (SECURITY_EXCEPTION_TYPES.contains(type.getName())) {
+                return true;
+            }
+        }
+        return false;
     }
 }

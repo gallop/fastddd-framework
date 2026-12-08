@@ -4,6 +4,7 @@
   均默认关，消费者既有 JSON 契约不被改写：Long 保持数值、无 ApiResponse 信封、LocalDateTime
   为 Spring Boot 默认表示。MockMvc 机械锁定「仅 import web 不改写既有 JSON」。
   issue #9 回归：byte[] 端点原样输出，不被序列化成 base64 字符串。
+  无安全模块回归：接口文档（含 knife4j 页面与各分组）在没有 Spring Security 时也能打开。
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"

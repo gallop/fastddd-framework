@@ -6,6 +6,8 @@ import com.gallop.fastddd.common.exception.SystemException;
 import com.gallop.fastddd.common.result.Result;
 import com.gallop.fastddd.web.response.ApiResponse;
 import org.springframework.http.MediaType;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.validation.Valid;
@@ -14,6 +16,7 @@ import jakarta.validation.constraints.NotNull;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.concurrent.CompletionException;
 
 /**
  * 测试控制器
@@ -137,6 +140,30 @@ public class TestController {
     @PostMapping(value = "/wrapper/bytes/echo", consumes = MediaType.APPLICATION_JSON_VALUE)
     public byte[] testBytesEcho(@RequestBody byte[] body) {
         return body;
+    }
+
+    /**
+     * 测试安全异常透传：方法安全拒绝（@PreAuthorize）抛出的异常不能被兜底成 500
+     */
+    @GetMapping("/security/access-denied")
+    public String testAccessDenied() {
+        throw new AccessDeniedException("denied in test");
+    }
+
+    /**
+     * 测试认证异常透传：同样不能被兜底成 500
+     */
+    @GetMapping("/security/authentication")
+    public String testAuthenticationException() {
+        throw new BadCredentialsException("bad credentials in test");
+    }
+
+    /**
+     * 测试被其他异常包住的安全异常：和 1.1.3 一样，按普通运行时异常处理
+     */
+    @GetMapping("/security/access-denied-wrapped")
+    public String testAccessDeniedWrapped() {
+        throw new CompletionException(new AccessDeniedException("wrapped in test"));
     }
 
     /**
