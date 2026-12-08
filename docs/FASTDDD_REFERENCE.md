@@ -1089,20 +1089,23 @@ For detailed usage see [SEARCH_GUIDE.md](guides/SEARCH_GUIDE.md).
 
 ```bash
 # 单表代码生成
-mvn io.github.gallop.fastddd:fastddd-maven-plugin:1.0.0:generate-code \
+mvn io.github.gallop.fastddd:fastddd-maven-plugin:1.0.7:generate-code \
   -Dcodegen.url=jdbc:mysql://localhost:3306/your_db \
+  -Dcodegen.driverClassName=com.mysql.cj.jdbc.Driver \
   -Dcodegen.username=root \
   -Dcodegen.password="$CODEGEN_DB_PASSWORD" \
   -Dcodegen.basePackage=com.example.project \
   -Dcodegen.tablePrefix=t_
 
 # 项目初始化
-mvn io.github.gallop.fastddd:fastddd-maven-plugin:1.0.0:init-project \
+mvn io.github.gallop.fastddd:fastddd-maven-plugin:1.0.7:init-project \
   -Dinit.groupId=com.example \
   -Dinit.artifactId=my-app \
   -Dinit.modelType=RICH \
   -Dinit.databaseType=mysql
 ```
+
+`driverClassName` has to be passed explicitly with plugin 1.0.7: without it `generate-code` fails before it connects (#8). For a database other than MySQL, use that database's driver class.
 
 ### Studio (visual)
 

@@ -35,13 +35,16 @@ CREATE TABLE t_user (
 ### 2. 生成代码
 
 ```bash
-mvn io.github.gallop.fastddd:fastddd-maven-plugin:1.0.0:generate-code \
+mvn io.github.gallop.fastddd:fastddd-maven-plugin:1.0.7:generate-code \
   -Dcodegen.url=jdbc:mysql://localhost:3306/your_db \
+  -Dcodegen.driverClassName=com.mysql.cj.jdbc.Driver \
   -Dcodegen.username=root \
   -Dcodegen.password="$CODEGEN_DB_PASSWORD" \
   -Dcodegen.basePackage=com.example.project \
   -Dcodegen.tablePrefix=t_
 ```
+
+插件 1.0.7 必须显式传 `driverClassName`，不传的话 `generate-code` 在连接数据库之前就失败（#8）。数据库不是 MySQL 时，换成对应的驱动类。
 
 ### 3. 使用生成的代码
 
@@ -235,8 +238,9 @@ public class OrderCommandController extends CommandController<CreateOrderCommand
 使用 Maven 插件生成充血模型代码：
 
 ```bash
-mvn io.github.gallop.fastddd:fastddd-maven-plugin:1.0.0:generate-code \
+mvn io.github.gallop.fastddd:fastddd-maven-plugin:1.0.7:generate-code \
   -Dcodegen.url=jdbc:mysql://localhost:3306/your_db \
+  -Dcodegen.driverClassName=com.mysql.cj.jdbc.Driver \
   -Dcodegen.username=root \
   -Dcodegen.password=123456 \
   -Dcodegen.basePackage=com.example.project \

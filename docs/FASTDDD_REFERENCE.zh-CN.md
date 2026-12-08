@@ -1097,20 +1097,23 @@ fastddd:
 
 ```bash
 # 单表代码生成
-mvn io.github.gallop.fastddd:fastddd-maven-plugin:1.0.0:generate-code \
+mvn io.github.gallop.fastddd:fastddd-maven-plugin:1.0.7:generate-code \
   -Dcodegen.url=jdbc:mysql://localhost:3306/your_db \
+  -Dcodegen.driverClassName=com.mysql.cj.jdbc.Driver \
   -Dcodegen.username=root \
   -Dcodegen.password="$CODEGEN_DB_PASSWORD" \
   -Dcodegen.basePackage=com.example.project \
   -Dcodegen.tablePrefix=t_
 
 # 项目初始化
-mvn io.github.gallop.fastddd:fastddd-maven-plugin:1.0.0:init-project \
+mvn io.github.gallop.fastddd:fastddd-maven-plugin:1.0.7:init-project \
   -Dinit.groupId=com.example \
   -Dinit.artifactId=my-app \
   -Dinit.modelType=RICH \
   -Dinit.databaseType=mysql
 ```
+
+插件 1.0.7 必须显式传 `driverClassName`，不传的话 `generate-code` 在连接数据库之前就失败（#8）。数据库不是 MySQL 时，换成对应的驱动类。
 
 ### Studio 方式 (可视化)
 
