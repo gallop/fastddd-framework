@@ -527,6 +527,18 @@ FastDDD 1.0.1 修复 `@AuditLog` 切面对失败业务请求的失真（此前 c
 
 若消费方须暂时保持 1.0.0 恒成功语义，置 `fastddd.security.audit.result-judging.enabled=false`（缺省 `true`；键须 kebab-case 全字面量——`@Value` 无宽松绑定）。该开关定位为过渡措施，下游审计消费面对齐修正语义后应移除。
 
+### 1.1.4 补丁注记：接口文档的开关生效（行为变更，升级前检查配置）
+
+FastDDD 1.1.4 修复了接口文档（knife4j 4.5 + springdoc 2.8）打不开、返回 500 的问题；框架自己的文档开关从这一版开始生效。升级前检查 `application*.yml` 和环境变量里有没有下面这些配置，值是不是你想要的：
+
+- **文档开关**：`fastddd.web.openapi.enabled`、`fastddd.web.knife4j.enabled`、`.enhance`、`.production`、`.basic.*`、`.setting.*`。1.1.3 上配了没有反应，现在生效；规则见 `docs/FASTDDD_REFERENCE.zh-CN.md` 的「接口文档和 knife4j」一节。文档关掉后，`/v3/api-docs/**`、`/swagger-ui/**`、`/doc.html` 返回 404。
+- **以前能启动、现在启动失败的写法**：同一个开关用框架写法和原生写法各写一处、值不同；开关的值不是 `true`/`false`（`yes`、`on`、`1`）；界面语言不是 `zh-CN` 或 `en-US`；Basic 认证开着没有账号密码；显式关了增强却配了生产屏蔽、Basic 认证或界面设置。提示里一次列出全部问题。
+- **白名单**：自己配置了 `fastddd.security.http.permit-all-paths` 的项目是整体替换默认白名单，文档相关的路径要自己列全，见 `docs/security/INTEGRATION_GUIDE.md`。用默认白名单的项目不用改，`/webjars/**` 已经在里面。
+- **响应包装**：开启响应包装时，`byte[]`、`String` 接口和接口文档的处理有变化，见 `CHANGELOG.zh-CN.md` 的 `[1.1.4]`「变更」。
+- **knife4j 页面**：静态文件带 7 天的浏览器缓存，升级后已经打开的页面要刷新一次。
+
+没有改名或删除的配置项。要退回 1.1.3，把 BOM 版本改回去即可。按旧文章加过的「转换器顺序配置类」在 1.1.4 上不再需要，可以删掉。
+
 ### 本地秘密配置与启动前检查
 
 受跟踪的 `application-*.yml` 只能引用环境变量，例如 `${JWT_SECRET}`；实际值放在被忽略的 `.env`、受管密钥服务或 IDE/CI 环境变量中。建议提交 `.env.example`，但其中不得有可用秘密。

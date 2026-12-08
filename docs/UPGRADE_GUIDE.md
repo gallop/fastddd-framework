@@ -527,6 +527,18 @@ FastDDD 1.0.1 fixes the `@AuditLog` aspect's distortion of failed business reque
 
 If a consumer must keep 1.0.0 always-success semantics temporarily, set `fastddd.security.audit.result-judging.enabled=false` (default `true`; exact kebab-case literal — `@Value` has no relaxed binding). Treat this as a transitional switch and remove it once downstream audit consumers are aligned with the corrected semantics.
 
+### 1.1.4 patch note: documentation switches take effect (behavior change; check your configuration before upgrading)
+
+FastDDD 1.1.4 fixes the interface documentation (knife4j 4.5 with springdoc 2.8) that came up blank or answered 500; the framework's own documentation switches take effect from this version on. Before upgrading, check `application*.yml` and the environment variables for the configuration below and confirm the values are what you want:
+
+- **Documentation switches**: `fastddd.web.openapi.enabled`, `fastddd.web.knife4j.enabled`, `.enhance`, `.production`, `.basic.*`, `.setting.*`. They had no effect on 1.1.3 and work now; the rules are in the "API Documentation and knife4j" section of `docs/FASTDDD_REFERENCE.md`. With the documentation off, `/v3/api-docs/**`, `/swagger-ui/**` and `/doc.html` answer 404.
+- **Configurations that used to start and fail now**: the same switch written in the framework form and the native form with different values; a switch value other than `true`/`false` (`yes`, `on`, `1`); an interface language other than `zh-CN` or `en-US`; basic authentication on without user name and password; the enhancement explicitly off while production masking, basic authentication or UI settings are configured. The message lists every problem at once.
+- **Whitelist**: projects that configure `fastddd.security.http.permit-all-paths` themselves replace the default whitelist as a whole and have to list the documentation paths themselves — see `docs/security/INTEGRATION_GUIDE.md`. Projects on the default whitelist need no change: `/webjars/**` is part of it.
+- **Response wrapping**: with response wrapping on, `byte[]` and `String` endpoints and the interface documentation are handled differently; see "Changed" under `[1.1.4]` in `CHANGELOG.md`.
+- **knife4j page**: the static files are cached by the browser for 7 days; pages that were already open before the upgrade have to be reloaded once.
+
+No configuration property was renamed or removed. To go back to 1.1.3, change the BOM version back. A "converter order configuration class" added as a workaround after an earlier article is no longer needed on 1.1.4 and can be deleted.
+
 ### Local Secret Configuration and Pre-Startup Checks
 
 Tracked `application-*.yml` files may only reference environment variables, for example `${JWT_SECRET}`; actual values live in the ignored `.env`, a managed secret service, or IDE/CI environment variables. Committing an `.env.example` is recommended, but it must contain no usable secrets.

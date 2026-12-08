@@ -1,12 +1,12 @@
 # FastDDD Framework Community
 
-![Version](https://img.shields.io/badge/version-1.1.3-blue) ![JDK](https://img.shields.io/badge/JDK-21-orange) ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5.16-brightgreen) ![License](https://img.shields.io/badge/license-Apache--2.0-green)
+![Version](https://img.shields.io/badge/version-1.1.4-blue) ![JDK](https://img.shields.io/badge/JDK-21-orange) ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5.16-brightgreen) ![License](https://img.shields.io/badge/license-Apache--2.0-green)
 
 [English](README.md) | **简体中文**
 
 FastDDD Framework Community 是面向 Java 21 与 Spring Boot 3.5 的 DDD 运行时基础框架。它提供通用领域模型、应用层契约、Web 与统一响应、安全认证、领域事件（含 Outbox）、缓存、搜索、监控和可选 AI 集成，不包含 FastDDD Studio Pro 的商业控制面能力。
 
-> **当前状态：1.1.3**（2026-10-27，tag `v1.1.3`）——1.1.0 GA 线上的 patch：`fast-ddd-ai-spring-boot-starter` 结构化访谈提示词契约（v3d 双键+`ddd-interview` 模板对）。Maven 坐标 `io.github.gallop.fastddd`。1.0 稳定 API 承诺的 12 模块零变化；可选身份能力（四个 `fast-ddd-identity-*` 模块，默认关闭）纳入本线；`fast-ddd-ai-spring-boot-starter` 与 `fast-ddd-analyzer-spring-boot-starter` 保持 Incubating。
+> **当前状态：1.1.4**（2026-12-08，tag `v1.1.4`）——1.1.0 GA 线上的补丁版：修复接口文档（knife4j 4.5 + springdoc 2.8）打不开、返回 500 的问题，框架自己的文档开关从这一版开始生效，另有响应包装、默认白名单、`JWT_SECRET` 报错等修复。`fast-ddd-web` 和 `fast-ddd-security-starter` 有行为变更，升级前请看 [CHANGELOG](CHANGELOG.zh-CN.md) 的 `[1.1.4]`「变更」一节和[升级指南](docs/UPGRADE_GUIDE.zh-CN.md)的「1.1.4 补丁注记」。Maven 坐标 `io.github.gallop.fastddd`。可选身份能力（四个 `fast-ddd-identity-*` 模块，默认关闭）在本线；`fast-ddd-ai-spring-boot-starter` 与 `fast-ddd-analyzer-spring-boot-starter` 保持 Incubating。
 
 ## 模块
 
@@ -42,8 +42,8 @@ FastDDD Framework Community 是面向 Java 21 与 Spring Boot 3.5 的 DDD 运行
 > **制品解析**：FastDDD 制品按坐标 `io.github.gallop.fastddd` 从你配置的 Maven 仓库解析（Java 包名保持 `com.gallop.fastddd` 不变）。源码安装为两步：先 framework 仓，后 tooling 仓（插件依赖 `fastddd-bom`）：
 >
 > ```bash
-> cd fastddd-framework && ./mvnw -B -Drevision=1.1.3 clean install -DskipTests
-> cd ../fastddd-tooling  && ./mvnw -B -Drevision=1.1.3 clean install -DskipTests
+> cd fastddd-framework && ./mvnw -B -Drevision=1.1.4 clean install -DskipTests
+> cd ../fastddd-tooling  && ./mvnw -B -Drevision=1.0.8 clean install -DskipTests
 > ```
 
 **新项目——用配套工具链插件一键生成脚手架**（充血模型 + PostgreSQL + 两个限界上下文）：
@@ -91,7 +91,7 @@ mvn io.github.gallop.fastddd:fastddd-maven-plugin:1.0.7:init-project \
 ./mvnw clean verify
 ```
 
-发布（GA）版本构建使用 `-Drevision=1.1.3`；reactor 默认保持 `-SNAPSHOT`。
+发布（GA）版本构建使用 `-Drevision=1.1.4`；reactor 默认保持 `-SNAPSHOT`。
 
 ## 文档
 
