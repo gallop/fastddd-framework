@@ -134,6 +134,8 @@ fastddd:
       channel: ADMIN            # 认证通道标识，多端场景区分
 ```
 
+`secret` 引用的是环境变量，**启动前必须先设置**，例如 `export JWT_SECRET="$(openssl rand -base64 64)"`。环境变量没设置时，Spring 不会报「找不到变量」，而是把 `${JWT_SECRET}` 这几个字符原样当作密钥；框架在启动时拒绝启动，报错里有 `still contains the placeholder '${JWT_SECRET}': the variable is not set`。在 IDE 或 CI 里启动时，要确认运行配置或流水线环境里有这个变量：IDE 只有从设置过它的终端启动才会继承到。
+
 **关键配置项说明**：
 
 | 配置项 | 说明 | 踩坑记录 |
@@ -144,15 +146,35 @@ fastddd:
 
 ### 3.2 放行路径配置
 
+不配置时，框架的默认白名单已经包含：认证端点（`/auth/**`、`/api/auth/login`、`/api/auth/code/send`、`/api/auth/refresh`）、健康检查（`/actuator/health`、`/actuator/health/**`、`/actuator/info`）、接口文档（`/doc.html`、`/webjars/**`、`/swagger-ui/**`、`/v3/api-docs/**`、`/swagger-resources/**`），以及 `/public/**`、`/error`。**大多数项目不需要配置这一项。**
+
+需要放行业务路径时才配置。注意这个列表是**整体替换**默认白名单，不是追加：一旦写了 `permit-all-paths`，上面的默认值全部失效，漏掉的路径都会变成需要认证（接口文档也不例外）。所以要把默认白名单原样抄一份，再把自己的路径加在后面。例如放行 WebSocket：
+
 ```yaml
+fastddd:
+  security:
     http:
       permit-all-paths:
-        - /api/auth/login       # 只放行 login
-        - /api/auth/refresh     # 和 refresh
+        # 默认白名单的全部内容，顺序与默认值一致
+        - /public/**
+        - /auth/**
+        - /api/auth/login
+        - /api/auth/code/send
+        - /api/auth/refresh
         - /actuator/health
+        - /actuator/health/**
         - /actuator/info
+        - /swagger-ui/**
+        - /v3/api-docs/**
+        - /swagger-resources/**
+        - /doc.html
+        - /webjars/**
+        - /error
+        # 自己要放行的路径加在后面
         - /ws/**
 ```
+
+3.1 到 3.3 的配置片段都接在 `fastddd.security` 下面；上面这段为了能单独粘贴写全了前缀，合并进已有的配置时只取 `http:` 及其下面的部分。
 
 **⚠️ 绝对不要用 `/api/auth/**`**！
 
@@ -249,6 +271,7 @@ fastddd:
 | userinfo 返回 anonymousUser | JWT filter 被 `shouldNotFilter()` 跳过了，检查 permitAllPaths 配置 |
 | 返回 "No provider for UsernamePasswordAuthenticationToken" | `UserDetailsService` bean 未注册，`DaoAuthenticationProvider` 无法创建 |
 | 返回随机密码日志 | `UserDetailsServiceAutoConfiguration` 未排除 |
+| 启动失败，报 `still contains the placeholder '${JWT_SECRET}': the variable is not set` | 启动进程的环境里没有 `JWT_SECRET`。先设置变量再启动；这不是密钥长度的问题（3.1 节） |
 
 ---
 
@@ -272,9 +295,10 @@ fastddd:
 ### 配置
 
 - [ ] `jwt.enabled: true`
-- [ ] `jwt.secret` 至少 64 字节
+- [ ] `jwt.secret` 对应的环境变量已设置（本指南用的是 `JWT_SECRET`，至少 64 字节的随机值；没设置时启动失败，并提示变量没有设置）
 - [ ] `jwt.channel` 已设置（单端应用设 `ADMIN` 或 `DEFAULT`）
-- [ ] `permit-all-paths` 只放行 `/api/auth/login` 和 `/api/auth/refresh`，**不要**用 `/api/auth/**`
+- [ ] 没有特殊需要就不配置 `permit-all-paths`（默认白名单已包含认证、健康检查和接口文档路径）
+- [ ] 配置了 `permit-all-paths` 的话，记得它是整体替换：把 3.2 节示例里的默认路径全部带上，再加自己的路径；认证路径**不要**用 `/api/auth/**` 通配符
 - [ ] `UserDetailsServiceAutoConfiguration` 已在 `@SpringBootApplication` 中排除
 
 ### 验证
@@ -316,21 +340,24 @@ curl -X POST http://localhost:8080/api/auth/logout \
 
 ## 六、常见陷阱汇总
 
-### 陷阱 1： permit-all-paths 通配符过宽
+### 陷阱 1： permit-all-paths 通配符过宽，或者列表写少了
 
 ```yaml
 # ✗ 错误 — userinfo 和 logout 被匿名放行
 permit-all-paths:
   - /api/auth/**
 
-# ✓ 正确 — 只放行不需要认证的端点
+# ✓ 认证路径精确放行。这里只演示认证路径的部分，完整的列表见 3.2 节
 permit-all-paths:
   - /api/auth/login
-  - /api/auth/refresh
+  - /api/auth/refresh    # 启用验证码登录时再加 /api/auth/code/send
 ```
 
-**症状**：userinfo 返回 anonymousUser；logout 无效。
-**原因**：`JwtAuthenticationFilter.shouldNotFilter()` 和 `SecurityFilterChain.authorizeHttpRequests` 都使用这个列表，通配符导致需要认证的端点被跳过。
+**通配符过宽**。症状：userinfo 返回 anonymousUser；logout 无效。
+原因：`JwtAuthenticationFilter.shouldNotFilter()` 和 `SecurityFilterChain.authorizeHttpRequests` 都使用这个列表，通配符导致需要认证的端点被跳过。
+
+**列表写少了**。症状：接口文档打不开。`permit-all-paths` 是整体替换默认白名单，只写了认证和业务路径时，文档相关的路径全部变成 401：`/doc.html` 直接 401；只放行 `/doc.html` 时页面白屏，因为它的 js、css 在 `/webjars/**` 下。
+处理：按 3.2 节的示例，把默认白名单原样抄一份，再加自己的路径。
 
 ### 陷阱 2： JWT channel 不匹配
 

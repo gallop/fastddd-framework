@@ -23,7 +23,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * JwtAuthenticationFilter 通道校验测试
+ * JwtAuthenticationFilter 通道校验、白名单跳过测试
  *
  * @author gallop
  * @date 2026-04-21
@@ -56,6 +56,29 @@ class JwtAuthenticationFilterTest {
     void tearDown() {
         SecurityContextHolder.clearContext();
         AuthChannelContext.clear();
+    }
+
+    @Test
+    void testWebJarsPathSkipsJwtParsingWithDefaultPermitAllPaths() throws Exception {
+        // knife4j 的 doc.html 从 /webjars/** 加载 js、css；默认白名单放行后，JWT filter 也跳过这些请求。
+        // 真实容器里 getServletPath() 是完整路径（MockMvc 请求的 servletPath 为空，覆盖不到这里）
+        JwtAuthenticationFilter defaultWhitelistFilter =
+                new JwtAuthenticationFilter(jwtTokenProvider, jwtProperties, new SecurityHttpProperties());
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/webjars/js/app.js");
+        request.setServletPath("/webjars/js/app.js");
+
+        assertTrue(defaultWhitelistFilter.shouldNotFilter(request));
+    }
+
+    @Test
+    void testBusinessPathIsNotSkippedByJwtFilterWithDefaultPermitAllPaths() throws Exception {
+        // 放行的只有文档相关的路径，业务接口仍然要经过 JWT filter
+        JwtAuthenticationFilter defaultWhitelistFilter =
+                new JwtAuthenticationFilter(jwtTokenProvider, jwtProperties, new SecurityHttpProperties());
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/orders/1");
+        request.setServletPath("/api/orders/1");
+
+        assertFalse(defaultWhitelistFilter.shouldNotFilter(request));
     }
 
     @Test

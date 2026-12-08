@@ -613,7 +613,7 @@ record ApiDocsSwitches(
         }
 
         /** 框架这边写了账号或密码、knife4j 那边没写时补给 knife4j；那边写了空串也算没写，这时要压过它。 */
-        private void copyCredentialsToKnife4j(Credentials value, String frameworkKey, String nativeKey) {
+        private void copyCredentialsToKnife4j(Credentials value, String nativeKey) {
             if (value.effective() == null || value.nativeValue() != null) {
                 return;
             }
@@ -703,8 +703,8 @@ record ApiDocsSwitches(
             }
             copyToTheMissingSide(production, PRODUCTION, KNIFE4J_PRODUCTION);
             copyToTheMissingSide(basic, BASIC_ENABLE, KNIFE4J_BASIC_ENABLE);
-            copyCredentialsToKnife4j(username, BASIC_USERNAME, KNIFE4J_BASIC_USERNAME);
-            copyCredentialsToKnife4j(password, BASIC_PASSWORD, KNIFE4J_BASIC_PASSWORD);
+            copyCredentialsToKnife4j(username, KNIFE4J_BASIC_USERNAME);
+            copyCredentialsToKnife4j(password, KNIFE4J_BASIC_PASSWORD);
             copySettingsToKnife4j();
 
             // 规则 3

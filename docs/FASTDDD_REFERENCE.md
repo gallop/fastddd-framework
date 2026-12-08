@@ -602,12 +602,6 @@ fastddd:
         - DELETE
         - OPTIONS
       max-age: 3600s           # Duration 类型，必须带单位
-    http:
-      permit-all-paths:        # 精确放行，不要用 /api/auth/** 通配符
-        - /api/auth/login
-        - /api/auth/code/send
-        - /api/auth/refresh
-        - /actuator/health
     code:
       enabled: true
       length: 6
@@ -620,7 +614,7 @@ fastddd:
 **Configuration notes**:
 - The prefix is `fastddd:`, not `fast-ddd:`
 - All Duration fields must carry a unit suffix (`s`/`m`/`h`/`d`)
-- Do not write `/api/auth/**` in `permit-all-paths`; otherwise `/api/auth/userinfo` is also skipped for JWT authentication and the principal becomes `anonymousUser`
+- `permit-all-paths` is deliberately not set in the example above: when it is unset the framework's default whitelist applies, and it already covers the auth, health and API-documentation paths. Setting it **replaces** the default list instead of adding to it, so list every path you need; copying a list that contains only the auth paths turns the API documentation into 401 (full example in [Integration Guide §3.2](security/INTEGRATION_GUIDE.md)). Do not write `/api/auth/**`, otherwise `/api/auth/userinfo` is also skipped for JWT authentication and the principal becomes `anonymousUser`
 - The verification-code endpoint `/api/auth/code/send` must be reachable without login; in production you must provide a real `VerificationCodeSender`
 
 #### 4. Entity class
@@ -1228,20 +1222,23 @@ For detailed usage see [SEARCH_GUIDE.md](guides/SEARCH_GUIDE.md).
 
 ```bash
 # 单表代码生成
-mvn io.github.gallop.fastddd:fastddd-maven-plugin:1.0.0:generate-code \
+mvn io.github.gallop.fastddd:fastddd-maven-plugin:1.0.7:generate-code \
   -Dcodegen.url=jdbc:mysql://localhost:3306/your_db \
+  -Dcodegen.driverClassName=com.mysql.cj.jdbc.Driver \
   -Dcodegen.username=root \
   -Dcodegen.password="$CODEGEN_DB_PASSWORD" \
   -Dcodegen.basePackage=com.example.project \
   -Dcodegen.tablePrefix=t_
 
 # 项目初始化
-mvn io.github.gallop.fastddd:fastddd-maven-plugin:1.0.0:init-project \
+mvn io.github.gallop.fastddd:fastddd-maven-plugin:1.0.7:init-project \
   -Dinit.groupId=com.example \
   -Dinit.artifactId=my-app \
   -Dinit.modelType=RICH \
   -Dinit.databaseType=mysql
 ```
+
+`driverClassName` has to be passed explicitly with plugin 1.0.7: without it `generate-code` fails before it connects (#8). For a database other than MySQL, use that database's driver class.
 
 ### Studio (visual)
 
@@ -1505,7 +1502,7 @@ The framework auto-registers the following via `I18nAutoConfiguration`:
 | Optimistic lock | Extend VersionedPO / VersionedEntity only when needed | Adding version to every entity (errors when the table has no version column) |
 | Security SPI implementation | Just use `@Service`; the framework auto-detects it | Adding `@Import` or `@Component` |
 | SecurityUserDetails | The builder must set userId (written into the JWT) | Not setting userId → /userinfo cannot query directly |
-| permit-all-paths | Permit exact paths `/api/auth/login`, `/api/auth/code/send` | Writing `/api/auth/**` (userinfo skips authentication) |
+| permit-all-paths | Leave it unset to use the default whitelist; when you add paths, list the full default first because the list replaces it | Writing `/api/auth/**` (userinfo skips authentication); listing only your own paths (the omitted defaults are blocked, API docs return 401) |
 | @MapperScan | Must be present on the application class | Missing → BaseRepository is not registered |
 | `response-wrapper.enabled` | Off by default; must explicitly opt in with `=true` | Controllers relying on global wrapping return raw DTOs, the frontend interceptor passes them through → business fields undefined (`@EnableApiResponseWrapper` is `@Deprecated` as a pure marker) |
 | `jackson.enabled` | Off by default; must explicitly set `=true` for Long→String / date format to assemble | Left off, 19-digit snowflake ids serialize as JSON numbers and the frontend `JSON.parse` loses precision (e.g. "contract/task not found") |

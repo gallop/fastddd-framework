@@ -72,13 +72,16 @@ spring:
 #### 3. Generate Code
 
 ```bash
-mvn io.github.gallop.fastddd:fastddd-maven-plugin:1.0.0:generate-code \
+mvn io.github.gallop.fastddd:fastddd-maven-plugin:1.0.7:generate-code \
   -Dcodegen.url=jdbc:mysql://localhost:3306/your_db \
+  -Dcodegen.driverClassName=com.mysql.cj.jdbc.Driver \
   -Dcodegen.username=root \
   -Dcodegen.password=password \
   -Dcodegen.basePackage=com.example.project \
   -Dcodegen.tablePrefix=t_
 ```
+
+`driverClassName` has to be passed explicitly with plugin 1.0.7: without it `generate-code` fails before it connects (#8). For a database other than MySQL, use that database's driver class.
 
 #### 4. Run the Application
 
@@ -573,8 +576,9 @@ CREATE TABLE t_user (
 #### 2. Generate Code
 
 ```bash
-mvn io.github.gallop.fastddd:fastddd-maven-plugin:1.0.0:generate-code \
+mvn io.github.gallop.fastddd:fastddd-maven-plugin:1.0.7:generate-code \
   -Dcodegen.url=jdbc:mysql://localhost:3306/your_db \
+  -Dcodegen.driverClassName=com.mysql.cj.jdbc.Driver \
   -Dcodegen.username=root \
   -Dcodegen.password=password \
   -Dcodegen.basePackage=com.example.project \
