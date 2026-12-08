@@ -15,7 +15,8 @@ import java.util.List;
  * 框架认证端点（/auth/**、/actuator/health/**）与文档端点
  * （doc.html、webjars、swagger-ui、v3/api-docs）保留为通用默认。</p>
  *
- * <p>业务项目可通过 {@code fastddd.security.http.permit-all-paths} 覆盖或追加白名单。</p>
+ * <p>业务项目可通过 {@code fastddd.security.http.permit-all-paths} 覆盖白名单。注意是整体替换，不是追加：
+ * 配置了这一项，上面的默认值全部失效，要用到的路径（包括接口文档相关的路径）都要自己列出来。</p>
  *
  * @author gallop
  * @since 1.0.0-jdk21

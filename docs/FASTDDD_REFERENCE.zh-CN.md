@@ -471,12 +471,6 @@ fastddd:
         - DELETE
         - OPTIONS
       max-age: 3600s           # Duration 类型，必须带单位
-    http:
-      permit-all-paths:        # 精确放行，不要用 /api/auth/** 通配符
-        - /api/auth/login
-        - /api/auth/code/send
-        - /api/auth/refresh
-        - /actuator/health
     code:
       enabled: true
       length: 6
@@ -489,7 +483,7 @@ fastddd:
 **配置注意点**:
 - 前缀是 `fastddd:`，不是 `fast-ddd:`
 - 所有 Duration 字段必须带单位后缀 (`s`/`m`/`h`/`d`)
-- `permit-all-paths` 不要写 `/api/auth/**`，否则 `/api/auth/userinfo` 也会被跳过 JWT 认证，导致 principal 为 `anonymousUser`
+- `permit-all-paths` 上面的示例没有配置：不配置时用框架的默认白名单，已经包含认证、健康检查和接口文档路径。一旦配置就是**整体替换**、不是追加，要把用到的路径全部列出来，照抄只含认证路径的列表会让接口文档变成 401（完整示例见[集成指南 3.2 节](security/INTEGRATION_GUIDE.md)）。不要写 `/api/auth/**`，否则 `/api/auth/userinfo` 也会被跳过 JWT 认证，导致 principal 为 `anonymousUser`
 - 验证码发送接口 `/api/auth/code/send` 必须允许未登录访问；生产环境必须提供真实的 `VerificationCodeSender`
 
 #### 4. 实体类
@@ -1376,7 +1370,7 @@ return ApiResponse.success(data, Messages.get("biz.order.paid"));
 | 乐观锁 | 需要时继承 VersionedPO / VersionedEntity | 所有实体都加 version（表中无 version 列会报错） |
 | Security SPI 实现 | 用 `@Service` 即可，框架自动检测 | 加 `@Import` 或 `@Component` |
 | SecurityUserDetails | builder 必须设 userId（写入 JWT） | 不设 userId → /userinfo 无法直接查询 |
-| permit-all-paths | 精确放行 `/api/auth/login`、`/api/auth/code/send` | 写 `/api/auth/**`（userinfo 被跳过认证） |
+| permit-all-paths | 不配置，用默认白名单；要加路径时整体替换，先把默认路径全部列出来 | 写 `/api/auth/**`（userinfo 被跳过认证）；只列自己的路径（漏掉的默认路径被拦住，接口文档 401） |
 | @MapperScan | 启动类必须加 | 缺失 → BaseRepository 不注册 |
 | `response-wrapper.enabled` | 默认关，须显式 `=true` opt-in | 依赖全局包装的 Controller 裸返回 DTO，前端拦截器透传 → 业务字段 undefined（`@EnableApiResponseWrapper` 已 `@Deprecated` 纯标记） |
 | `jackson.enabled` | 默认关，须显式 `=true` 让 Long→String / 日期格式装配 | 不开则 19 位雪花 id 按 JSON number 序列化，前端 `JSON.parse` 丢精度（如「合同/任务不存在」） |

@@ -67,7 +67,7 @@ Do not override the versions the BOM already manages for Spring Boot, Spring, Ja
 - `application*.yml` files tracked by Git may contain only environment variable placeholders, such as `${JWT_SECRET}`; commit a `.env.example` without sensitive values, and the real `.env` must be ignored.
 - Passwords, JWTs, LLM keys, and RSA private keys must never enter Git, logs, documents, test assertions, or generator commands. An HS512 `JWT_SECRET` must be at least 64 UTF-8 bytes.
 - Top-level YAML keys must be unique; Boot 3.5 rejects duplicate keys.
-- When Security is enabled, keep `permit-all-paths` to a minimum; do not use a broad pattern like `/api/auth/**`. Every write endpoint must have a clearly assigned authorization responsibility.
+- When Security is enabled, do not configure `permit-all-paths` unless there is a specific need (the default whitelist is enough); when it is configured, remember that it replaces the default whitelist as a whole, and do not use a broad pattern like `/api/auth/**`. Every write endpoint must have a clearly assigned authorization responsibility.
 - Redis, MQ, search, LLM, and similar are optional capabilities; when one is not enabled, do not leave dead connection configuration behind, and do not treat a local stand-in service as a production acceptance test.
 
 ## 5. Minimal Verification for New Projects
