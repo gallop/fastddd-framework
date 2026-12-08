@@ -4,11 +4,13 @@ import com.gallop.fastddd.web.response.ApiResponse;
 import com.gallop.fastddd.common.i18n.Messages;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.context.MessageSource;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -53,6 +55,20 @@ public class ExceptionHandlingIntegrationTest {
 
     @Autowired
     private TestRestTemplate restTemplate;
+
+    @Autowired
+    private MessageSource messageSource;
+
+    /**
+     * {@link Messages} 持有的 MessageSource 是进程级的静态引用：同一个 JVM 里最后启动的那个 Spring 上下文的会留在里面，
+     * 那个实例还会带着它当时在 JVM 默认 locale 下解析过的消息。配置和本类相同的测试类先跑过（spring-test 会复用同一个
+     * 上下文），上面固定默认 locale 就管不到那部分缓存，英文 runner 上的断言会看到 "Parameter validation failed"。
+     * 所以每个测试方法开始前把它换成本类上下文的那一个。
+     */
+    @BeforeEach
+    void useThisContextsMessages() {
+        Messages.setMessageSource(messageSource);
+    }
 
     @Test
     public void shouldHandleBusinessExceptionAndReturnApiResponse() {
