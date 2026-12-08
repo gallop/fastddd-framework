@@ -166,8 +166,9 @@ fastddd:
 ### 3.2 自定义配置属性
 
 响应包装/Jackson 扩展不提供独立的排除路径配置；不希望被包装的端点直接返回
-`ResponseEntity<ApiResponse<T>>`、`Result`、`void` 或 Reactive 类型（`Flux`/`Mono`），
+`ResponseEntity<ApiResponse<T>>`、`Result`、`void`、`byte[]`（原始响应体）或 Reactive 类型（`Flux`/`Mono`），
 `SmartResponseAdvice` 与 OpenAPI customizer 经共享谓词 `ResponseWrapPredicate` 同源识别并跳过。
+springdoc 自己的接口文档端点（`/v3/api-docs/**`、`swagger-config`）同样不在包装范围内。
 
 ## 4. 基础设施命名规范
 

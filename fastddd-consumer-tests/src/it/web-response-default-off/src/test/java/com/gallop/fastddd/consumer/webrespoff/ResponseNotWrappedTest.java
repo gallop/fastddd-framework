@@ -59,4 +59,19 @@ class ResponseNotWrappedTest {
         // Spring Boot 默认（WRITE_DATES_AS_TIMESTAMPS=off + JavaTimeModule）输出 ISO-8601 数组解构或 ISO 字符串
         org.assertj.core.api.Assertions.assertThat(body).contains("\"time\"");
     }
+
+    /**
+     * 回归（issue #9）：{@code byte[]} 是原始响应体，应原样输出，不能变成 base64 字符串。
+     *
+     * <p>springdoc 的 {@code /v3/api-docs} 也是这种返回类型，但它在本场景受另一个缺陷影响
+     * （不含安全模块时接口返回 500），所以这里用业务端点锁定同一条转换器约定。
+     */
+    @Test
+    void shouldReturnByteArrayBodyAsIs() throws Exception {
+        byte[] body = mockMvc.perform(MockMvcRequestBuilders.get("/demo/bytes"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsByteArray();
+
+        org.assertj.core.api.Assertions.assertThat(body).isEqualTo(DemoController.RAW_JSON);
+    }
 }
