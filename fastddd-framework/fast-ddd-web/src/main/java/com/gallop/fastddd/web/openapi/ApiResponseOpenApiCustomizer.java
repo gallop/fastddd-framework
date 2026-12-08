@@ -30,7 +30,8 @@ import java.util.Map;
  * 响应的 JSON schema 包成 {@code ApiResponse} 信封 schema（code/message/data/timestamp）。
  *
  * <p>不应包装的端点（{@code BaseReadOnlyController} 已声明 {@code ResponseEntity<ApiResponse<T>>}、
- * 返回 {@code Result}、void、Flux/Mono、@ExceptionHandler）原样保留——天然自洽，避免二次包装。
+ * 返回 {@code Result}、void、Flux/Mono、@ExceptionHandler，以及原始响应体 {@code byte[]} 和
+ * springdoc 自己的文档端点）原样保留——天然自洽，避免二次包装。
  *
  * <p>门控：{@code @ConditionalOnProperty("fastddd.web.response-wrapper.enabled", havingValue="true")}——
  * 与响应包装同门控。包装关闭 → customizer 不注册 → OpenAPI schema = 原始类型（与运行时一致：都不包装）。

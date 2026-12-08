@@ -7,6 +7,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * JWT配置属性
@@ -33,6 +35,13 @@ public class JwtProperties {
             "change-me", "changeme", "changeit", "change-it",
             "placeholder", "replace-me", "replace_me",
             "example", "dummy", "sample-secret");
+
+    /**
+     * 没有解析的配置占位符，例如 {@code ${JWT_SECRET}}。
+     *
+     * <p>环境变量没设置时，Spring Boot 不报错，而是把占位符原样绑定进来。
+     */
+    private static final Pattern UNRESOLVED_PLACEHOLDER = Pattern.compile("\\$\\{([^{}]+)}");
 
     /**
      * JWT密钥
@@ -90,14 +99,23 @@ public class JwtProperties {
      * override it.</p>
      *
      * <p>SEC-002：仅在 JWT 启用（{@code enabled=true}）时由 {@link HmacJwtSigner} 构造链触发。
-     * 三类不安全取值均 fail-fast 并指明配置路径 {@code fastddd.security.jwt.secret}
-     * （环境变量 {@code JWT_SECRET}）：缺失、长度不足、明显为示例/占位符值。</p>
+     * 四类不安全取值均 fail-fast 并指明配置路径 {@code fastddd.security.jwt.secret}
+     * （环境变量 {@code JWT_SECRET}）：缺失、没解析的占位符（环境变量没设置）、长度不足、
+     * 明显为示例/占位符值。</p>
      */
     public void validateHmacSecret() {
         if (secret == null || secret.isBlank()) {
             throw new IllegalStateException(
                     "fastddd.security.jwt.secret must be configured with a random secret "
                             + "(env JWT_SECRET); refusing to start with no JWT key");
+        }
+        Matcher unresolved = UNRESOLVED_PLACEHOLDER.matcher(secret);
+        if (unresolved.find()) {
+            // 先于长度和示例值检查报告真正的原因（变量没有设置），而不是让人去检查密钥长度
+            throw new IllegalStateException("fastddd.security.jwt.secret still contains the placeholder '${"
+                    + unresolved.group(1) + "}': the variable is not set, so Spring kept the placeholder text "
+                    + "as the secret value. Define the variable in the environment before starting; "
+                    + "refusing to start with a placeholder as the JWT key");
         }
         if (secret.getBytes(StandardCharsets.UTF_8).length < MINIMUM_HMAC_SECRET_BYTES) {
             throw new IllegalStateException(

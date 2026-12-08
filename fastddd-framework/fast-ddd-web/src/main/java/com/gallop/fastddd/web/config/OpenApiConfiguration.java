@@ -85,13 +85,22 @@ public class OpenApiConfiguration {
     }
 
     /**
-     * 业务API分组
+     * 业务API分组：应用自己的接口，路径在 {@code /business/**}、{@code /app/**}、{@code /api/**} 下的。
+     *
+     * <p>{@code /api/**} 是业务接口最常见的前缀，框架自带的认证等接口也在它下面，所以再按包排除
+     * 框架自带控制器的模块。只排除 {@code com.gallop.fastddd.web}、{@code security}、{@code identity}
+     * 三个模块包，不排除整个 {@code com.gallop.fastddd}：项目代码放在 {@code com.gallop.fastddd.<项目名>}
+     * 下时，自己的接口仍要出现在这个分组里。框架新增带控制器的模块时，要同步这里的列表。
      */
     @Bean
     public GroupedOpenApi businessGroupedOpenApi() {
         return GroupedOpenApi.builder()
                 .group("business-api")
-                .pathsToMatch("/business/**", "/app/**")
+                .pathsToMatch("/business/**", "/app/**", "/api/**")
+                .packagesToExclude(
+                        "com.gallop.fastddd.web",
+                        "com.gallop.fastddd.security",
+                        "com.gallop.fastddd.identity")
                 .build();
     }
 }

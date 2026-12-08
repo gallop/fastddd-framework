@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- W2-1（§4.5/§七 装配回归）：identity starter 在 classpath 但 enabled 缺省（B 形态）的消费者。
      断言与引入 identity 之前完全一致：JWT 验证链照常、本地认证族照常、
-     CurrentUserProvider 竞争结果不变（crud 默认胜出）、identity 功能件一概不装配。 -->
+     CurrentUserProvider 竞争结果不变（crud 默认胜出）、identity 功能件一概不装配。
+     另有 BusinessApiGroupConsumerTest：knife4j 的 business-api 分组要包含宿主自己的 /api/** 接口，
+     框架自带的认证接口只在 fastddd-framework 分组里（issue #9）。 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">

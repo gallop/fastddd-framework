@@ -371,7 +371,9 @@ fastddd:
   opt-in 语义；新项目统一用属性开关。
 - **OpenAPI 契约一致**：`fastddd.web.response-wrapper.enabled=true` 时，`ApiResponseOpenApiCustomizer`
   把 POJO 端点的 2xx 响应 schema 包成信封，与运行时 `SmartResponseAdvice` 同源判定（`ResponseWrapPredicate`），
-  避免 springdoc 文档（读签名）与运行时（信封）分歧。
+  避免 springdoc 文档（读签名）与运行时（信封）分歧。例外：协商选中的转换器是只能写字符串的
+  `StringHttpMessageConverter` 时运行时不包装（例如返回 `String` 的接口被要求 `text/plain`，返回原始字符串），
+  文档仍按信封描述。
 
 ### 5. CQRS 充血模型 (fast-ddd-application)
 
@@ -1089,20 +1091,23 @@ fastddd:
 
 ```bash
 # 单表代码生成
-mvn io.github.gallop.fastddd:fastddd-maven-plugin:1.0.0:generate-code \
+mvn io.github.gallop.fastddd:fastddd-maven-plugin:1.0.7:generate-code \
   -Dcodegen.url=jdbc:mysql://localhost:3306/your_db \
+  -Dcodegen.driverClassName=com.mysql.cj.jdbc.Driver \
   -Dcodegen.username=root \
   -Dcodegen.password="$CODEGEN_DB_PASSWORD" \
   -Dcodegen.basePackage=com.example.project \
   -Dcodegen.tablePrefix=t_
 
 # 项目初始化
-mvn io.github.gallop.fastddd:fastddd-maven-plugin:1.0.0:init-project \
+mvn io.github.gallop.fastddd:fastddd-maven-plugin:1.0.7:init-project \
   -Dinit.groupId=com.example \
   -Dinit.artifactId=my-app \
   -Dinit.modelType=RICH \
   -Dinit.databaseType=mysql
 ```
+
+插件 1.0.7 必须显式传 `driverClassName`，不传的话 `generate-code` 在连接数据库之前就失败（#8）。数据库不是 MySQL 时，换成对应的驱动类。
 
 ### Studio 方式 (可视化)
 
@@ -1209,7 +1214,7 @@ mybatis-plus:
 | `fastddd.search` | search | 全文搜索 (backend: sql/meilisearch, SQL 全文策略, Meilisearch 连接配置, 按索引定制) |
 | `fastddd.jackson` | web | JSON 序列化 (日期格式, Long→String)。⚠️ **默认关**：`FastDddJacksonAutoConfiguration` 类级 `@ConditionalOnProperty(enabled, matchIfMissing=false)`，须 `fastddd.jackson.enabled=true` 才装配，否则 Long→String / 日期格式均不生效 |
 | `fastddd.web.response-wrapper` | web | ApiResponse 自动包装。⚠️ **默认关**：须 `fastddd.web.response-wrapper.enabled=true`，否则裸返回 DTO 的 Controller 漏 `{code,data}` 外壳（注解 `@EnableApiResponseWrapper` 已 `@Deprecated` 纯标记，不再装配） |
-| `fastddd.web.knife4j` | web | Knife4j/Swagger 文档 |
+| `fastddd.web.knife4j` | web | Knife4j/Swagger 文档。`compatibility-layer`（默认 `true`）：让 knife4j 4.5.0 的增强模式（`knife4j.enable=true`）能在 springdoc 2.8 下运行的兼容层，设为 `false` 关闭。`springdoc.swagger-ui.enabled=false`（只留 knife4j 页面）时，`/v3/api-docs/swagger-config` 由框架提供，knife4j 页面照常能取到分组列表（前提是没有配置 `springdoc.swagger-ui.config-url`：配置了它，springdoc 就不再输出分组列表） |
 | `fastddd.monitor.sql` | monitor | SQL 监控 (慢查询阈值, Prometheus) |
 | `fastddd.ai` | ai | AI 模块开关 |
 | `fastddd.analyzer` | analyzer | 智能表分析 (策略, 权重) |

@@ -134,6 +134,8 @@ fastddd:
       channel: ADMIN            # 认证通道标识，多端场景区分
 ```
 
+`secret` 引用的是环境变量，**启动前必须先设置**，例如 `export JWT_SECRET="$(openssl rand -base64 64)"`。环境变量没设置时，Spring 不会报「找不到变量」，而是把 `${JWT_SECRET}` 这几个字符原样当作密钥；框架在启动时拒绝启动，报错里有 `still contains the placeholder '${JWT_SECRET}': the variable is not set`。在 IDE 或 CI 里启动时，要确认运行配置或流水线环境里有这个变量：IDE 只有从设置过它的终端启动才会继承到。
+
 **关键配置项说明**：
 
 | 配置项 | 说明 | 踩坑记录 |
@@ -269,6 +271,7 @@ fastddd:
 | userinfo 返回 anonymousUser | JWT filter 被 `shouldNotFilter()` 跳过了，检查 permitAllPaths 配置 |
 | 返回 "No provider for UsernamePasswordAuthenticationToken" | `UserDetailsService` bean 未注册，`DaoAuthenticationProvider` 无法创建 |
 | 返回随机密码日志 | `UserDetailsServiceAutoConfiguration` 未排除 |
+| 启动失败，报 `still contains the placeholder '${JWT_SECRET}': the variable is not set` | 启动进程的环境里没有 `JWT_SECRET`。先设置变量再启动；这不是密钥长度的问题（3.1 节） |
 
 ---
 
@@ -292,7 +295,7 @@ fastddd:
 ### 配置
 
 - [ ] `jwt.enabled: true`
-- [ ] `jwt.secret` 至少 64 字节
+- [ ] `jwt.secret` 对应的环境变量已设置（本指南用的是 `JWT_SECRET`，至少 64 字节的随机值；没设置时启动失败，并提示变量没有设置）
 - [ ] `jwt.channel` 已设置（单端应用设 `ADMIN` 或 `DEFAULT`）
 - [ ] 没有特殊需要就不配置 `permit-all-paths`（默认白名单已包含认证、健康检查和接口文档路径）
 - [ ] 配置了 `permit-all-paths` 的话，记得它是整体替换：把 3.2 节示例里的默认路径全部带上，再加自己的路径；认证路径**不要**用 `/api/auth/**` 通配符

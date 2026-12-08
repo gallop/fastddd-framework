@@ -535,6 +535,8 @@ If the application supports `.env` auto-loading, be explicit about the relations
 
 FastDDD 1.0 uses HS512 for the default HMAC JWT. `JWT_SECRET` must be at least 64 UTF-8 bytes; short keys from old projects are rejected before the application context is created — this is a security misconfiguration to fix, not a compatibility issue to work around.
 
+If the `JWT_SECRET` environment variable is not set at all, Spring keeps `${JWT_SECRET}` as the secret text. On 1.1.3 the failure message was the same "at least 64 bytes" one; from 1.1.4 it says `the variable is not set`. In both cases, set the variable in the environment of the starting process before starting it.
+
 ---
 
 ## 6. Build and Regression
@@ -565,7 +567,7 @@ When running `spring-boot:run` from a standalone launcher module, first complete
 - [ ] API documentation endpoints are reachable (SpringDoc 2.8.17 / Knife4j 4.5.0: `/v3/api-docs`, `/doc.html`).
 - [ ] Security authentication (JWT / verification code) flows work (fast-ddd-security-starter).
 - [ ] Monitoring metrics (`/actuator/prometheus`, Micrometer 1.15.12) output correctly.
-- [ ] The code generation plugin works (only if the project actually uses it): `./mvnw io.github.gallop.fastddd:fastddd-maven-plugin:1.0.0:help`.
+- [ ] The code generation plugin works (only if the project actually uses it): `./mvnw io.github.gallop.fastddd:fastddd-maven-plugin:1.0.7:help`.
 - [ ] Full regression of the project's own core business use cases (business-side led).
 
 ---
@@ -597,8 +599,8 @@ A: The old coordinates `mysql:mysql-connector-java` are deprecated; migrate per 
 **Q: Is changing dependencies alone enough?**
 A: Projects that use only the Starter and whose `clean compile`, tests, startup, and critical paths all pass may need only the dependency and configuration migration; do not assume this up front. If generic/ID compile errors appear on `BasePO`, `IService`, `BaseServiceImpl`, `BaseController`, load the ID migration checklist via the [upgrade entry point](upgrade/README.md) and complete the business-side adaptation. Do not modify Framework contracts to preserve old call sites.
 
-**Q: At startup the application reports `JWT_SECRET` is under 64 bytes?**
-A: The FastDDD 1.0 HS512 validation is in effect. Generate and inject a dedicated key of at least 64 UTF-8 bytes for the environment; do not restore the old short key or weaken the validation.
+**Q: At startup the application rejects `fastddd.security.jwt.secret`: `JWT_SECRET` is under 64 bytes, or the message says `still contains the placeholder`?**
+A: The FastDDD 1.0 HS512 validation is in effect. Generate and inject a dedicated key of at least 64 UTF-8 bytes for the environment; do not restore the old short key or weaken the validation. If the message instead says `still contains the placeholder '${JWT_SECRET}'`, the environment variable is not set at all; see "Local Secret Configuration and Pre-Startup Checks" above.
 
 **Q: Configuration reports `Circular placeholder reference` involving the LLM API Key?**
 A: Check whether `.env` copied an old nested YAML placeholder such as `${LLM_API_KEY:...}` verbatim into `LLM_API_KEY`. `.env` should hold the final value, not a Spring placeholder expression.
