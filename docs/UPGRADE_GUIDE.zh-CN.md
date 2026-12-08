@@ -535,6 +535,8 @@ FastDDD 1.0.1 修复 `@AuditLog` 切面对失败业务请求的失真（此前 c
 
 FastDDD 1.0 默认 HMAC JWT 使用 HS512。`JWT_SECRET` 必须至少 64 个 UTF-8 字节；旧项目的短密钥会在应用上下文创建前被拒绝，这是应修复的安全配置而非应绕过的兼容问题。
 
+如果环境变量 `JWT_SECRET` 根本没有设置，Spring 会把 `${JWT_SECRET}` 原样绑定成密钥。1.1.3 上报的是同一句「至少 64 字节」；1.1.4 起改为提示 `the variable is not set`。两种情况的处理一样：先在启动进程的环境里设置变量，再启动。
+
 ---
 
 ## 6. 构建与回归
@@ -597,8 +599,8 @@ A: 旧坐标 `mysql:mysql-connector-java` 已废弃，按第 4 节迁移；版�
 **Q: 是否只改依赖就够了？**
 A: 只使用 Starter 且 `clean compile`、测试、启动和关键链路均通过的项目，可能只需依赖与配置迁移；不能预先假设如此。若出现 `BasePO`、`IService`、`BaseServiceImpl`、`BaseController` 的泛型/ID 编译错误，按[升级入口](upgrade/README.zh-CN.md)加载 ID 迁移清单完成业务侧适配。不要为保留旧调用而修改 Framework 契约。
 
-**Q: 应用启动时提示 `JWT_SECRET` 不足 64 字节？**
-A: FastDDD 1.0 的 HS512 校验已生效。为当前环境生成并注入至少 64 UTF-8 字节的独立密钥；不要恢复旧短密钥或降低校验。
+**Q: 应用启动时 `fastddd.security.jwt.secret` 被拒绝：`JWT_SECRET` 不足 64 字节，或者提示 `still contains the placeholder`？**
+A: FastDDD 1.0 的 HS512 校验已生效。为当前环境生成并注入至少 64 UTF-8 字节的独立密钥；不要恢复旧短密钥或降低校验。如果报错里是 `still contains the placeholder '${JWT_SECRET}'`，说明环境变量根本没有设置，见上文「本地秘密配置与启动前检查」。
 
 **Q: 配置提示 `Circular placeholder reference`，涉及 LLM API Key？**
 A: 检查 `.env` 是否把 `${LLM_API_KEY:...}` 这类旧 YAML 嵌套占位符原样写到了 `LLM_API_KEY`。`.env` 应保存最终值而不是 Spring 占位表达式。

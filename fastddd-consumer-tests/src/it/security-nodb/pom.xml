@@ -3,7 +3,9 @@
      依赖仅 fast-ddd-security-starter：断言上下文无 DataSource/JdbcTemplate Bean、
      真实默认 SecurityFilterChain/JWT Filter/TokenProvider 行为（未认证 401、有效 token 200、
      权限不足 403，全部走 MockMvc 真实链，不用 @WithMockUser/自定义链/关闭 filters），
-     以及无库审计按既有契约回退 SLF4J（AuditLogServiceImpl#logToSlf4j，非数据库持久化）。 -->
+     以及无库审计按既有契约回退 SLF4J（AuditLogServiceImpl#logToSlf4j，非数据库持久化）。
+     另有 UnresolvedJwtSecretConsumerTest：secret 写成 ${变量} 而变量没有设置时，
+     启动被拒绝且报错指出变量没有设置，而不是报成密钥长度不足（issue #9）。 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
