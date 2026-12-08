@@ -50,13 +50,15 @@ jobs:
         restore-keys: ${{ runner.os }}-m2
     
     - name: OWASP Dependency Check
-      # dependency-check >= 12 requires an NVD API key; pass it via the NVD_API_KEY secret
-      # once registered (env var is read natively by the plugin). Report-only until then.
+      # dependency-check needs an NVD API key to download the CVE data. The plugin does not read
+      # NVD_API_KEY on its own: nvdApiKeyEnvironmentVariable names the environment variable to
+      # take the key from.
       continue-on-error: true
       env:
         NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
       run: |
         ./mvnw org.owasp:dependency-check-maven:check \
+          -DnvdApiKeyEnvironmentVariable=NVD_API_KEY \
           -DfailBuildOnCVSS=7 \
           -DretireJsAnalyzerEnabled=false \
           -DnodeAnalyzerEnabled=false \

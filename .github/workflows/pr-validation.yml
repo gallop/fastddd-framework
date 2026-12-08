@@ -76,12 +76,12 @@ jobs:
     
     - name: Check for security vulnerabilities
       # dependency-check needs an NVD API key to download the CVE data; without one the step
-      # reports "Invalid API Key" and scans nothing. Pass the repository secret the same way
-      # security.yml and maven-build.yml do.
+      # reports "Invalid API Key" and scans nothing. The plugin does not read NVD_API_KEY on its
+      # own: nvdApiKeyEnvironmentVariable names the environment variable to take the key from.
       env:
         NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
       run: |
-        ./mvnw org.owasp:dependency-check-maven:check -B
+        ./mvnw org.owasp:dependency-check-maven:check -B -DnvdApiKeyEnvironmentVariable=NVD_API_KEY
       continue-on-error: true
     
     - name: Build application
