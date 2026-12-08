@@ -136,7 +136,15 @@
             <groupId>com.github.xiaoymin</groupId>
             <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
         </dependency>
-        
+
+        <!-- 主代码直接用到 knife4j-core 的 @ApiSupport 注解（Knife4jOpenApiCustomizerCompat）。
+             它本来就是 starter 的传递依赖，这里显式声明；版本和 starter 一起在 fastddd-bom 里管理，
+             使用方要换 knife4j 版本时两个要一起换。 -->
+        <dependency>
+            <groupId>com.github.xiaoymin</groupId>
+            <artifactId>knife4j-core</artifactId>
+        </dependency>
+
         <!-- Testing -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -147,6 +155,14 @@
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- 测试里把 knife4j 的 Bean 包进 AOP 代理（ProxyFactory、AopUtils）。它本来就是 spring-webmvc 的
+             传递依赖，这里按测试范围显式声明；版本由 Spring Boot 管理。 -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-aop</artifactId>
             <scope>test</scope>
         </dependency>
 
