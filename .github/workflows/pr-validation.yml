@@ -73,12 +73,12 @@ jobs:
       run: |
         ./mvnw checkstyle:check -B
       continue-on-error: true
-    
-    - name: Check for security vulnerabilities
-      run: |
-        ./mvnw org.owasp:dependency-check-maven:check -B
-      continue-on-error: true
-    
+
+    # The dependency vulnerability scan lives in the Security Scan workflow, which runs on every
+    # pull request and is the gate (its job "Dependency Vulnerability Scan"). It is not repeated
+    # here: a second scan in the same pull request only doubles the NVD downloads (the NVD API
+    # throttles concurrent requests made with one key) and adds 10 to 15 minutes to this check.
+
     - name: Build application
       run: |
         ./mvnw package -DskipTests -B

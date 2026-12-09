@@ -209,14 +209,23 @@ jobs:
         cache: maven
     
     - name: Run OWASP Dependency Check
-      # dependency-check >= 12 requires an NVD API key — pass via the NVD_API_KEY secret
-      # once registered (the plugin reads the env var natively).
+      # dependency-check needs an NVD API key to download the CVE data. The plugin does not read
+      # NVD_API_KEY on its own: nvdApiKeyEnvironmentVariable names the environment variable to
+      # take the key from.
+      # Two invocations. `install` first: the modules depend on each other and the aggregate goal
+      # only sees them once they are in the local repository. Then `aggregate`, which scans every
+      # module and writes one report into target/ at the root (the file uploaded below). With the
+      # `check` goal instead the reactor stops at the first module that fails the CVSS gate.
       env:
         NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
       run: |
         echo "🔒 Running OWASP Dependency Check..."
-        ./mvnw ${{ env.MAVEN_CLI_OPTS }} org.owasp:dependency-check-maven:check \
-          -DfailBuildOnCVSS=7
+        ./mvnw ${{ env.MAVEN_CLI_OPTS }} install -DskipTests
+        ./mvnw ${{ env.MAVEN_CLI_OPTS }} org.owasp:dependency-check-maven:aggregate \
+          -DnvdApiKeyEnvironmentVariable=NVD_API_KEY \
+          -Dformats=HTML,XML,JSON \
+          -DfailBuildOnCVSS=7 \
+          -DsuppressionFiles=dependency-check-suppressions.xml
       continue-on-error: true
 
     - name: Upload dependency check report

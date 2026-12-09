@@ -50,14 +50,27 @@ jobs:
         restore-keys: ${{ runner.os }}-m2
     
     - name: OWASP Dependency Check
-      # dependency-check >= 12 requires an NVD API key; pass it via the NVD_API_KEY secret
-      # once registered (env var is read natively by the plugin). Report-only until then.
-      continue-on-error: true
+      # dependency-check needs an NVD API key to download the CVE data. The plugin does not read
+      # NVD_API_KEY on its own: nvdApiKeyEnvironmentVariable names the environment variable to
+      # take the key from.
+      # Two invocations. `install` first: the modules depend on each other and the aggregate goal
+      # only sees them once they are in the local repository. Then `aggregate`, which scans every
+      # module and writes one report into target/ at the root (the file uploaded below). With the
+      # `check` goal instead the reactor stops at the first module that fails the CVSS gate.
+      # This step is the gate, so there is no continue-on-error: a dependency at CVSS 7 or above
+      # fails it once the report is written (the upload below still runs). A finding that cannot be
+      # fixed yet has to be listed in dependency-check-suppressions.xml with a reason and an expiry
+      # date; nothing else is exempt. To block merges on red, the check this job publishes
+      # ("Dependency Vulnerability Scan") has to be required in the branch protection of main.
       env:
         NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
       run: |
-        ./mvnw org.owasp:dependency-check-maven:check \
+        ./mvnw install -DskipTests -B
+        ./mvnw org.owasp:dependency-check-maven:aggregate \
+          -DnvdApiKeyEnvironmentVariable=NVD_API_KEY \
+          -Dformats=HTML,XML,JSON \
           -DfailBuildOnCVSS=7 \
+          -DsuppressionFiles=dependency-check-suppressions.xml \
           -DretireJsAnalyzerEnabled=false \
           -DnodeAnalyzerEnabled=false \
           -DnuspecAnalyzerEnabled=false \
