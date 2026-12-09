@@ -75,8 +75,16 @@ jobs:
       continue-on-error: true
     
     - name: Check for security vulnerabilities
+      # dependency-check needs an NVD API key to download the CVE data; without one the step
+      # reports "Invalid API Key" and scans nothing. The plugin does not read NVD_API_KEY on its
+      # own: nvdApiKeyEnvironmentVariable names the environment variable to take the key from.
+      # `package` runs in the same invocation: modules depend on sibling modules, and a module's
+      # scan can only resolve them once their jars exist. Without it the reactor stops at the
+      # first module that depends on a sibling.
+      env:
+        NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
       run: |
-        ./mvnw org.owasp:dependency-check-maven:check -B
+        ./mvnw package -DskipTests -B org.owasp:dependency-check-maven:check -DnvdApiKeyEnvironmentVariable=NVD_API_KEY
       continue-on-error: true
     
     - name: Build application
