@@ -10,7 +10,7 @@
 
 ---
 
-## [1.1.4] - 2026-12-08
+## [1.1.4] - 2026-12-09
 
 ### 修复
 
@@ -48,13 +48,13 @@
 
 ### 兼容性
 
+- BOM 制品集不变（18 员，`FrameworkBomAllowlistTest` 守卫）；平台基线不变（Java 21 / Spring Boot 3.5.16，springdoc 2.8.17，knife4j 4.5.0），五个受管依赖升到修复版本（见「安全」）。没有改名或删除的配置项。
+- 升级：BOM 版本 `1.1.3` 改为 `1.1.4`。升级前检查配置，见 `docs/UPGRADE_GUIDE.zh-CN.md` 的「1.1.4 补丁注记」。
+
 ### 安全
 
 - 带已知漏洞的依赖升到各自清掉全部已报告 CVE 的最低版本（依据是对 1.1.3 的 OWASP Dependency-Check 扫描）：Netty 4.1.135.Final → 4.1.138.Final，Jackson 2.21.4 → 2.21.5，Log4j2 2.24.3 → 2.25.5，Commons Lang 3.17.0 → 3.18.0，Hutool 5.8.34 → 5.8.40。
 - parent = `spring-boot-starter-parent` 的项目：在 `pom.xml` 里加一行 `<commons-lang3.version>3.18.0</commons-lang3.version>`，和 `<tomcat.version>` 放在一起。Netty、Jackson、Log4j2 由 `fastddd-bom` 带上来，不用声明；只 `import` fastddd-bom 的项目不用改。见 `docs/UPGRADE_GUIDE.zh-CN.md` 的「安全修复版本属性」一节。
-
-- BOM 制品集不变（18 员，`FrameworkBomAllowlistTest` 守卫）；平台基线不变（Java 21 / Spring Boot 3.5.16，springdoc 2.8.17，knife4j 4.5.0），五个受管依赖升到修复版本（见「安全」）。没有改名或删除的配置项。
-- 升级：BOM 版本 `1.1.3` 改为 `1.1.4`。升级前检查配置，见 `docs/UPGRADE_GUIDE.zh-CN.md` 的「1.1.4 补丁注记」。
 
 ## [1.1.3] - 2026-10-27
 

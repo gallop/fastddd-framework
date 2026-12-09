@@ -566,6 +566,7 @@ FastDDD 1.1.4 fixes the interface documentation (knife4j 4.5 with springdoc 2.8)
 - **Whitelist**: projects that configure `fastddd.security.http.permit-all-paths` themselves replace the default whitelist as a whole and have to list the documentation paths themselves — see `docs/security/INTEGRATION_GUIDE.md`. Projects on the default whitelist need no change: `/webjars/**` is part of it.
 - **Response wrapping**: with response wrapping on, `byte[]` and `String` endpoints and the interface documentation are handled differently; see "Changed" under `[1.1.4]` in `CHANGELOG.md`.
 - **knife4j page**: the static files are cached by the browser for 7 days; pages that were already open before the upgrade have to be reloaded once.
+- **Dependencies**: the managed Netty, Jackson, Log4j2, Commons Lang and Hutool move to versions that fix known vulnerabilities. A project with parent `spring-boot-starter-parent` adds one line, `<commons-lang3.version>3.18.0</commons-lang3.version>`; without it Commons Lang stays at 3.17.0. The others take effect by themselves. See "Security-Fix Version Properties" earlier in this guide.
 
 No configuration property was renamed or removed. To go back to 1.1.3, change the BOM version back. A "converter order configuration class" added as a workaround after an earlier article is no longer needed on 1.1.4 and can be deleted.
 

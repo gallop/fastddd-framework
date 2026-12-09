@@ -6,7 +6,7 @@
 
 FastDDD Framework Community 是面向 Java 21 与 Spring Boot 3.5 的 DDD 运行时基础框架。它提供通用领域模型、应用层契约、Web 与统一响应、安全认证、领域事件（含 Outbox）、缓存、搜索、监控和可选 AI 集成，不包含 FastDDD Studio Pro 的商业控制面能力。
 
-> **当前状态：1.1.4**（2026-12-08，tag `v1.1.4`）——1.1.0 GA 线上的补丁版：修复接口文档（knife4j 4.5 + springdoc 2.8）打不开、返回 500 的问题，框架自己的文档开关从这一版开始生效，另有响应包装、默认白名单、`JWT_SECRET` 报错等修复。`fast-ddd-web` 和 `fast-ddd-security-starter` 有行为变更，升级前请看 [CHANGELOG](CHANGELOG.zh-CN.md) 的 `[1.1.4]`「变更」一节和[升级指南](docs/UPGRADE_GUIDE.zh-CN.md)的「1.1.4 补丁注记」。Maven 坐标 `io.github.gallop.fastddd`。可选身份能力（四个 `fast-ddd-identity-*` 模块，默认关闭）在本线；`fast-ddd-ai-spring-boot-starter` 与 `fast-ddd-analyzer-spring-boot-starter` 保持 Incubating。
+> **当前状态：1.1.4**（2026-12-09，tag `v1.1.4`）——1.1.0 GA 线上的补丁版：修复接口文档（knife4j 4.5 + springdoc 2.8）打不开、返回 500 的问题，框架自己的文档开关从这一版开始生效，另有响应包装、默认白名单、`JWT_SECRET` 报错等修复，Netty、Jackson 等受管依赖升到修复已知漏洞的版本。`fast-ddd-web` 和 `fast-ddd-security-starter` 有行为变更，升级前请看 [CHANGELOG](CHANGELOG.zh-CN.md) 的 `[1.1.4]`「变更」一节和[升级指南](docs/UPGRADE_GUIDE.zh-CN.md)的「1.1.4 补丁注记」。Maven 坐标 `io.github.gallop.fastddd`。可选身份能力（四个 `fast-ddd-identity-*` 模块，默认关闭）在本线；`fast-ddd-ai-spring-boot-starter` 与 `fast-ddd-analyzer-spring-boot-starter` 保持 Incubating。
 
 ## 模块
 

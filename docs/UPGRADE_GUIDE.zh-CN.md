@@ -565,6 +565,7 @@ FastDDD 1.1.4 修复了接口文档（knife4j 4.5 + springdoc 2.8）打不开、
 - **白名单**：自己配置了 `fastddd.security.http.permit-all-paths` 的项目是整体替换默认白名单，文档相关的路径要自己列全，见 `docs/security/INTEGRATION_GUIDE.md`。用默认白名单的项目不用改，`/webjars/**` 已经在里面。
 - **响应包装**：开启响应包装时，`byte[]`、`String` 接口和接口文档的处理有变化，见 `CHANGELOG.zh-CN.md` 的 `[1.1.4]`「变更」。
 - **knife4j 页面**：静态文件带 7 天的浏览器缓存，升级后已经打开的页面要刷新一次。
+- **依赖**：受管的 Netty、Jackson、Log4j2、Commons Lang、Hutool 升到修复已知漏洞的版本。parent 是 `spring-boot-starter-parent` 的工程要加一行 `<commons-lang3.version>3.18.0</commons-lang3.version>`，不加的话 Commons Lang 还停在 3.17.0；其余几项自动生效。见本指南前面的「安全修复版本属性」一节。
 
 没有改名或删除的配置项。要退回 1.1.3，把 BOM 版本改回去即可。按旧文章加过的「转换器顺序配置类」在 1.1.4 上不再需要，可以删掉。
 
