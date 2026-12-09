@@ -48,7 +48,12 @@ for business-system upgrade steps see [docs/UPGRADE_GUIDE.md](docs/UPGRADE_GUIDE
 
 ### Compatibility
 
-- BOM artifact set unchanged (18 artifacts, `FrameworkBomAllowlistTest`-guarded); dependency baseline unchanged (Java 21 / Spring Boot 3.5.16, springdoc 2.8.17, knife4j 4.5.0). No configuration property was renamed or removed.
+### Security
+
+- Dependencies with known vulnerabilities move to the lowest version that fixes every CVE reported for it (source: an OWASP Dependency-Check scan of 1.1.3): Netty 4.1.135.Final → 4.1.138.Final, Jackson 2.21.4 → 2.21.5, Log4j2 2.24.3 → 2.25.5, Commons Lang 3.17.0 → 3.18.0, Hutool 5.8.34 → 5.8.40.
+- Projects with parent = `spring-boot-starter-parent`: add `<commons-lang3.version>3.18.0</commons-lang3.version>` to `pom.xml`, next to `<tomcat.version>`. Netty, Jackson and Log4j2 arrive through `fastddd-bom`; there is nothing to declare for them. Projects that only import `fastddd-bom` need no change. See "Security-Fix Version Properties" in `docs/UPGRADE_GUIDE.md`.
+
+- BOM artifact set unchanged (18 artifacts, `FrameworkBomAllowlistTest`-guarded); platform baseline unchanged (Java 21 / Spring Boot 3.5.16, springdoc 2.8.17, knife4j 4.5.0), five managed dependencies move to fixed versions (see Security). No configuration property was renamed or removed.
 - Upgrade: change the BOM version from `1.1.3` to `1.1.4`. Check your configuration first; see the "1.1.4 patch note" in `docs/UPGRADE_GUIDE.md`.
 
 ## [1.1.3] - 2026-10-27
