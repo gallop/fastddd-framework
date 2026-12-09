@@ -146,8 +146,38 @@ Verification command (confirm the tomcat version actually resolved):
 ./mvnw dependency:tree -Dincludes=org.apache.tomcat.embed:tomcat-embed-core
 ```
 
-> `<tomcat.version>` is the **one sanctioned exception** to this guide's "do not override upstream versions" rule: it goes through Boot's official version-property channel
-> (not a hand-rolled version number) and exists only to track security fixes.
+> `<tomcat.version>` and `<commons-lang3.version>` (the security-fix section above) are the **sanctioned exceptions** to this guide's "do not override
+> upstream versions" rule: they go through Boot's official version-property channel (not hand-rolled version numbers) and
+> exist only to track security fixes.
+
+---
+
+### Security-Fix Version Properties (2026-12: Netty / Jackson / Log4j2 / Commons Lang)
+
+`fastddd-bom` pins Netty to **4.1.138.Final**, Jackson to **2.21.5**, Log4j2 to **2.25.5** and Commons Lang to **3.18.0**, and moves Hutool to **5.8.40**. The source is an OWASP Dependency-Check scan: the 4.1.135 / 2.21.4 / 2.24.3 / 3.17.0 versions managed by Boot 3.5.16 carry known high-severity vulnerabilities, and 3.5.16 is the last release of the 3.5 line, so there is no newer Boot version to move to.
+
+Consumers that only `import` fastddd-bom (no Boot parent) need to do nothing. For consumers with parent = `spring-boot-starter-parent` it depends on how Boot manages the library:
+
+| Library | How Boot manages it | With parent = spring-boot-starter-parent |
+|---|---|---|
+| Commons Lang (like Tomcat above) | direct managed entry | **declare Boot's official version property below** |
+| Netty, Jackson, Log4j2 | through the `netty-bom` / `jackson-bom` / `log4j-bom` imports | takes effect automatically: fastddd-bom's entries are in place before them |
+| Hutool | not managed by Boot | takes effect automatically |
+
+```xml
+<properties>
+  <!-- Only needed with parent=spring-boot-starter-parent; remove once Boot's managed version is at least this -->
+  <commons-lang3.version>3.18.0</commons-lang3.version>
+</properties>
+```
+
+With this consumer form the `netty.version`, `jackson-bom.version` and `log4j2.version` properties have no effect (fastddd-bom decides those three versions), so there is nothing to declare for them.
+
+Verification command (confirm the versions actually resolved):
+
+```bash
+./mvnw dependency:tree -Dincludes=io.netty:netty-transport,com.fasterxml.jackson.core:jackson-databind,org.apache.logging.log4j:log4j-api,org.apache.commons:commons-lang3
+```
 
 ---
 
