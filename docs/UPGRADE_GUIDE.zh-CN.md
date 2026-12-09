@@ -146,8 +146,37 @@ import-only 的 xia-go 无需任何配置）：
 ./mvnw dependency:tree -Dincludes=org.apache.tomcat.embed:tomcat-embed-core
 ```
 
-> `<tomcat.version>` 是本指南"禁止覆盖上游版本"的**唯一既定例外**：它走 Boot 官方版本属性通道
-> （不是自定版本号），仅用于安全修复跟随。
+> `<tomcat.version>` 以及上面新增的 `<commons-lang3.version>`，是本指南「禁止覆盖上游版本」的**既定例外**：它们走 Boot
+> 官方版本属性通道（不是自定版本号），仅用于安全修复跟随。
+
+---
+
+### 安全修复版本属性（2026-12：Netty / Jackson / Log4j2 / Commons Lang）
+
+`fastddd-bom` 把 Netty 钉到 **4.1.138.Final**、Jackson 钉到 **2.21.5**、Log4j2 钉到 **2.25.5**、Commons Lang 钉到 **3.18.0**，Hutool 升到 **5.8.40**。依据是 OWASP Dependency-Check 的扫描报告：Boot 3.5.16 受管的 4.1.135 / 2.21.4 / 2.24.3 / 3.17.0 带已知高危漏洞，而 3.5.16 已经是 3.5 线的最后一个版本，没有更高的 Boot 版本可升。
+
+仅 `import` fastddd-bom（无 Boot parent）的消费者什么都不用做。parent = `spring-boot-starter-parent` 的消费者要按 Boot 受管这些库的方式分别看：
+
+| 库 | Boot 的受管方式 | parent = spring-boot-starter-parent 时 |
+|---|---|---|
+| Commons Lang（同上面的 Tomcat） | Boot 直接受管的条目 | **须声明下面的 Boot 官方版本属性** |
+| Netty、Jackson、Log4j2 | Boot 经 `netty-bom` / `jackson-bom` / `log4j-bom` import 受管 | 自动生效：fastddd-bom 的条目先于它们到位 |
+| Hutool | Boot 不受管 | 自动生效 |
+
+```xml
+<properties>
+  <!-- 仅 parent=spring-boot-starter-parent 时需要；Boot 官方管理版本不低于这个版本后可移除 -->
+  <commons-lang3.version>3.18.0</commons-lang3.version>
+</properties>
+```
+
+这种消费形态下 `netty.version`、`jackson-bom.version`、`log4j2.version` 这三个属性不起作用（这三个库的版本由 fastddd-bom 决定），不必声明。
+
+核查命令（确认实际解析到的版本）：
+
+```bash
+./mvnw dependency:tree -Dincludes=io.netty:netty-transport,com.fasterxml.jackson.core:jackson-databind,org.apache.logging.log4j:log4j-api,org.apache.commons:commons-lang3
+```
 
 ---
 

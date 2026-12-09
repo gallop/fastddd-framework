@@ -24,6 +24,11 @@
   <properties>
     <java.version>21</java.version>
     <fastddd.version>1.1.0-SNAPSHOT</fastddd.version>
+    <!-- 安全修复覆盖（2026-12，依据 OWASP Dependency-Check）：Commons Lang 3.18.0。本工程
+         parent=spring-boot-starter-parent：import fastddd-bom 覆盖不了从 parent 继承的 Boot dependencyManagement
+         （import 只填空、不覆盖继承），须走 Boot 官方版本属性通道（Netty / Jackson / Log4j2 则由 import 的
+         fastddd-bom 带上来）；Boot 官方管理版本不低于这些版本后可移除。 -->
+    <commons-lang3.version>3.18.0</commons-lang3.version>
   </properties>
 
   <dependencyManagement>

@@ -28,6 +28,9 @@
     <!-- ECO-RELEASE-04/S3 安全覆盖：tomcat-embed CVE-2026-65905/65182/68525（3×CRITICAL，10.1.x 线 fix 实际发布 10.1.59）。 -->
     <!-- 本工程 parent=spring-boot-starter-parent：import fastddd-bom 无法覆盖从 parent 继承的 Boot dependencyManagement（import 只填空、不覆盖继承），须走 Boot 官方版本属性通道；Boot 自带管理版 ≥10.1.59 后本行可移除。 -->
     <tomcat.version>10.1.59</tomcat.version>
+    <!-- 安全修复覆盖（2026-12，依据 OWASP Dependency-Check）：Commons Lang 3.18.0。同上，走 Boot 官方版本属性通道；
+         Netty / Jackson / Log4j2 由 import 的 fastddd-bom 带上来，不用声明。Boot 官方管理版本不低于这些版本后可移除。 -->
+    <commons-lang3.version>3.18.0</commons-lang3.version>
   </properties>
 
   <dependencyManagement>
