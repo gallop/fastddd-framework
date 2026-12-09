@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<suppressions xmlns="https://jeremylong.github.io/DependencyCheck/dependency-suppression/1.3.0.xsd">
+<suppressions xmlns="https://jeremylong.github.io/DependencyCheck/dependency-suppression.1.4.xsd">
   <!--
     漏洞扫描（OWASP Dependency-Check，CI 的 Security Scan）的压制清单：CVSS >= 7 的条目里，当前修不了的、
     或者修复方案还没验证完的，逐条写在这里，带理由和到期日。没有写进来的 CVSS >= 7 条目会让 Security Scan
