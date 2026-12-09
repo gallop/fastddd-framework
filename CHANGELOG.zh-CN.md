@@ -10,6 +10,52 @@
 
 ---
 
+## [1.1.4] - 2026-12-09
+
+### 修复
+
+- **接口文档打不开、返回 500**（`fast-ddd-web`、`fast-ddd-security-starter`）：几个原因叠在一起，都已修复。
+  - `knife4j.enable=true` 时 `/v3/api-docs` 和所有分组返回 500（`NoSuchMethodError … getGroupConfigs()`）。knife4j 4.5.0 的 `Knife4jOpenApiCustomizer` 是按 springdoc 2.3 编译的，在 springdoc 2.8 下找不到方法。现在换成框架里按 springdoc 2.8 重新实现的等价类，功能不变（`x-setting`、`x-markdownFiles`、`@ApiSupport` 排序），不管 knife4j 的 Bean 从哪条路注册进来都会被替换。
+  - 开启安全模块、用默认白名单时 knife4j 页面空白：默认白名单漏了 `/webjars/**`，页面引用的脚本和样式是 401（#9）。
+  - `/v3/api-docs/**` 被输出成 base64 字符串（knife4j 只显示空壳并提示「文档请求异常」），或者被响应包装成 `{code,message,data}`（#9）。
+  - 关掉 swagger-ui 只留 knife4j 页面时，页面报「Knife4j文档请求异常」：补上页面要用的 `swagger-config`。
+- **框架自己的文档开关配了不起作用**（`fast-ddd-web`）：`fastddd.web.openapi.enabled`、`fastddd.web.knife4j.enabled`、`.enhance`、`.production`、`.basic.*`、`.setting.*` 现在生效。关掉文档后 `/v3/api-docs/**`、`/swagger-ui/**`、`/doc.html` 返回 404（原来照常能打开；用原生写法关闭时是 500）。
+- **knife4j 页面每次打开都重新下载静态文件**（`fast-ddd-web`）：页面引用的脚本、样式、字体、图片带 7 天的浏览器缓存，`/doc.html` 本身不缓存。原来后端重启期间点接口，右侧页签是空白。
+- **没有引入安全模块的项目，接口文档返回 500**（`fast-ddd-web`）：全局异常处理器不再引用 Spring Security 的类。
+- **内置分组里看不到项目自己的接口**（`fast-ddd-web`）：`business-api` 分组现在也收录 `/api/**` 下的接口。
+- **返回 `String` 的接口返回 500**（`fast-ddd-web`）：开启响应包装时，客户端要求 `Accept: text/plain` 等类型会得到 500，现在返回原始字符串。
+- **`JWT_SECRET` 没设置时的报错有误导**（`fast-ddd-security-starter`）：原来报密钥不足 64 字节，现在指出是哪个变量没有解析。
+- **文档**：集成指南和参考手册写明 `fastddd.security.http.permit-all-paths` 是整体替换默认白名单，示例不再漏掉默认路径；`fastddd-maven-plugin` 的版本号统一为 1.0.7，`generate-code` 示例补上 `driverClassName`。
+
+### 变更
+
+- 默认白名单新增 `/webjars/**`。
+- 字节转换器（`ByteArrayHttpMessageConverter`）回到最前：返回 `byte[]` 的接口不再被序列化成 base64 字符串，其他类型的输出不变。
+- `@RequestBody byte[]` 在 `Content-Type: application/json` 下不再经 Jackson 解码，直接得到原始请求体。以前请求体必须是内容为 base64 的 JSON 字符串，否则接口报 500。
+- 响应包装不再处理 `byte[]` 和接口文档（`/v3/api-docs/**`、`swagger-config`）。
+- 开启响应包装时，返回 `String` 的接口被要求 `text/plain`、`text/html`、`+json` 等类型，返回原始字符串（以前是 500）；`Accept: application/json` 时仍然是信封。
+- `business-api` 分组现在也收录 `/api/**`，不含框架自带的认证接口；依赖包里自带的 `/api/**` 接口也会出现在这个分组里。
+- `fastddd.security.jwt.secret` 里还有没解析的 `${…}` 占位符时启动失败，报错指出是哪个变量没设置。
+- `GlobalExceptionHandler.rethrowSecurityExceptions` 标记为 `@Deprecated`，不再是异常处理方法。
+- 自己配置了 `fastddd.security.http.permit-all-paths` 的项目仍然是整体替换，文档路径要自己列全。
+- 以前「配了没反应」的文档开关现在生效：`fastddd.web.openapi.enabled`、`fastddd.web.knife4j.enabled`、`.enhance`、`.production`、`.basic.*`、`.setting.*`。升级前检查配置里有没有这几项。
+- 文档关掉后 `/v3/api-docs/**`、`/swagger-ui/**`、`/doc.html` 全部返回 404（以前有的照常能打开，用原生写法关闭时返回 500）。
+- 配置有矛盾时启动失败，提示里一次列出全部问题。以前能启动、现在启动失败的写法：同一个开关两处写了不同的值；开关的值不是 `true`/`false`（`yes`、`on`、`1`）；界面语言不是 `zh-CN` 或 `en-US`；Basic 认证开着没配账号密码；显式关了增强却配了生产屏蔽、Basic 认证或界面设置。
+- 配了生产屏蔽、Basic 认证或界面设置时增强自动打开，不用再写 `knife4j.enable: true`。
+- `openapi` profile 不再重复定义分组，`business-api` 跟随框架的定义。`Knife4jProperties` 的默认值按实际行为改了：不配置时增强是关的，界面设置用 knife4j 自己的默认值。
+- knife4j 页面的静态文件带 7 天的浏览器缓存，`/doc.html` 不缓存。升级后已经打开的页面要刷新一次。
+- 文档里的服务器地址只有配置了 `fastddd.web.openapi.server.url` 才写进去（以前不配也写 `http://localhost:8080`）。
+
+### 兼容性
+
+- BOM 制品集不变（18 员，`FrameworkBomAllowlistTest` 守卫）；平台基线不变（Java 21 / Spring Boot 3.5.16，springdoc 2.8.17，knife4j 4.5.0），五个受管依赖升到修复版本（见「安全」）。没有改名或删除的配置项。
+- 升级：BOM 版本 `1.1.3` 改为 `1.1.4`。升级前检查配置，见 `docs/UPGRADE_GUIDE.zh-CN.md` 的「1.1.4 补丁注记」。
+
+### 安全
+
+- 带已知漏洞的依赖升到各自清掉全部已报告 CVE 的最低版本（依据是对 1.1.3 的 OWASP Dependency-Check 扫描）：Netty 4.1.135.Final → 4.1.138.Final，Jackson 2.21.4 → 2.21.5，Log4j2 2.24.3 → 2.25.5，Commons Lang 3.17.0 → 3.18.0，Hutool 5.8.34 → 5.8.40。
+- parent = `spring-boot-starter-parent` 的项目：在 `pom.xml` 里加一行 `<commons-lang3.version>3.18.0</commons-lang3.version>`，和 `<tomcat.version>` 放在一起。Netty、Jackson、Log4j2 由 `fastddd-bom` 带上来，不用声明；只 `import` fastddd-bom 的项目不用改。见 `docs/UPGRADE_GUIDE.zh-CN.md` 的「安全修复版本属性」一节。
+
 ## [1.1.3] - 2026-10-27
 
 ### 新增

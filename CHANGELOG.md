@@ -10,6 +10,52 @@ for business-system upgrade steps see [docs/UPGRADE_GUIDE.md](docs/UPGRADE_GUIDE
 
 ---
 
+## [1.1.4] - 2026-12-09
+
+### Fixed
+
+- **Interface documentation blank or answering 500** (`fast-ddd-web`, `fast-ddd-security-starter`): several causes, all fixed.
+  - With `knife4j.enable=true`, `/v3/api-docs` and every group answered 500 (`NoSuchMethodError … getGroupConfigs()`). knife4j 4.5.0's `Knife4jOpenApiCustomizer` is compiled against springdoc 2.3 and does not find the method under springdoc 2.8. It is replaced by an equivalent class written against springdoc 2.8 in the framework, with the same features (`x-setting`, `x-markdownFiles`, `@ApiSupport` ordering), however the knife4j bean is registered.
+  - With the security module on the default whitelist, the knife4j page was blank: `/webjars/**` was missing from the default whitelist, so the scripts and styles the page references answered 401 (#9).
+  - `/v3/api-docs/**` was written as a base64 string (knife4j showed an empty shell and "文档请求异常"), or wrapped into `{code,message,data}` by the response wrapper (#9).
+  - With swagger-ui switched off and only the knife4j page left, the page reported "Knife4j文档请求异常": the `swagger-config` endpoint the page needs is provided again.
+- **The framework's own documentation switches had no effect** (`fast-ddd-web`): `fastddd.web.openapi.enabled`, `fastddd.web.knife4j.enabled`, `.enhance`, `.production`, `.basic.*` and `.setting.*` now take effect. With the documentation off, `/v3/api-docs/**`, `/swagger-ui/**` and `/doc.html` answer 404 (before: still reachable; 500 when switched off with the native properties).
+- **The knife4j page downloaded its static files on every open** (`fast-ddd-web`): the scripts, styles, fonts and images the page references are cached by the browser for 7 days; `/doc.html` itself is not cached. Before, the tabs on the right stayed blank when an endpoint was clicked while the backend was restarting.
+- **Interface documentation answered 500 in projects without the security module** (`fast-ddd-web`): the global exception handler no longer references Spring Security classes.
+- **The project's own endpoints were missing from the built-in groups** (`fast-ddd-web`): the `business-api` group now also includes the endpoints under `/api/**`.
+- **Endpoints returning `String` answered 500** (`fast-ddd-web`): with response wrapping on, a client asking for `Accept: text/plain` and similar types got 500; the raw string is returned now.
+- **Misleading error when `JWT_SECRET` is not set** (`fast-ddd-security-starter`): the error said the key was shorter than 64 bytes; it now names the variable that was not resolved.
+- **Documentation**: the integration guide and the reference manuals state that `fastddd.security.http.permit-all-paths` replaces the default whitelist as a whole, and the example no longer omits the default paths; the `fastddd-maven-plugin` version is corrected to 1.0.7 and the `generate-code` example passes `driverClassName`.
+
+### Changed
+
+- The default whitelist now includes `/webjars/**`.
+- The byte converter (`ByteArrayHttpMessageConverter`) is first again: endpoints returning `byte[]` are no longer serialized as base64 strings; other output is unchanged.
+- `@RequestBody byte[]` is no longer decoded through Jackson under `Content-Type: application/json`; the raw request body is passed on. Before, the body had to be a JSON string holding base64, otherwise the endpoint answered 500.
+- Response wrapping no longer handles `byte[]` and the interface documentation (`/v3/api-docs/**`, `swagger-config`).
+- With response wrapping on, an endpoint returning `String` that is asked for `text/plain`, `text/html`, `+json` and similar types returns the raw string (before: 500); with `Accept: application/json` the envelope is still returned.
+- The `business-api` group now also includes `/api/**` and excludes the framework's own authentication endpoints; `/api/**` endpoints shipped inside dependencies appear in this group too.
+- Start-up fails when `fastddd.security.jwt.secret` still contains an unresolved `${…}` placeholder; the error names the variable that is not set.
+- `GlobalExceptionHandler.rethrowSecurityExceptions` is `@Deprecated` and is no longer an exception-handler method.
+- Projects that configure `fastddd.security.http.permit-all-paths` themselves still replace the whitelist as a whole; the documentation paths have to be listed there.
+- Documentation switches that had no effect before now work: `fastddd.web.openapi.enabled`, `fastddd.web.knife4j.enabled`, `.enhance`, `.production`, `.basic.*`, `.setting.*`. Check your configuration for these properties before upgrading.
+- With the documentation off, `/v3/api-docs/**`, `/swagger-ui/**` and `/doc.html` all answer 404 (before: some stayed reachable; switching them off with the native properties answered 500).
+- Contradictory configuration fails start-up, and the message lists every problem at once. Configurations that used to start and fail now: the same switch written twice with different values; a switch value other than `true`/`false` (`yes`, `on`, `1`); an interface language other than `zh-CN` or `en-US`; basic authentication on without user name and password; enhancement explicitly off while production masking, basic authentication or UI settings are configured.
+- Production masking, basic authentication or UI settings switch the knife4j enhancement on automatically; `knife4j.enable: true` is no longer needed for them.
+- The `openapi` profile no longer defines the groups twice; `business-api` follows the framework's definition. The defaults of `Knife4jProperties` now match the actual behaviour: with nothing configured the enhancement is off and the UI settings are knife4j's own defaults.
+- The knife4j page's static files are cached by the browser for 7 days; `/doc.html` is not cached. Pages that were already open before the upgrade have to be reloaded once.
+- The server address is only written into the documentation when `fastddd.web.openapi.server.url` is configured (before: `http://localhost:8080` was written even when unset).
+
+### Compatibility
+
+- BOM artifact set unchanged (18 artifacts, `FrameworkBomAllowlistTest`-guarded); platform baseline unchanged (Java 21 / Spring Boot 3.5.16, springdoc 2.8.17, knife4j 4.5.0), five managed dependencies move to fixed versions (see Security). No configuration property was renamed or removed.
+- Upgrade: change the BOM version from `1.1.3` to `1.1.4`. Check your configuration first; see the "1.1.4 patch note" in `docs/UPGRADE_GUIDE.md`.
+
+### Security
+
+- Dependencies with known vulnerabilities move to the lowest version that fixes every CVE reported for it (source: an OWASP Dependency-Check scan of 1.1.3): Netty 4.1.135.Final → 4.1.138.Final, Jackson 2.21.4 → 2.21.5, Log4j2 2.24.3 → 2.25.5, Commons Lang 3.17.0 → 3.18.0, Hutool 5.8.34 → 5.8.40.
+- Projects with parent = `spring-boot-starter-parent`: add `<commons-lang3.version>3.18.0</commons-lang3.version>` to `pom.xml`, next to `<tomcat.version>`. Netty, Jackson and Log4j2 arrive through `fastddd-bom`; there is nothing to declare for them. Projects that only import `fastddd-bom` need no change. See "Security-Fix Version Properties" in `docs/UPGRADE_GUIDE.md`.
+
 ## [1.1.3] - 2026-10-27
 
 ### Added
