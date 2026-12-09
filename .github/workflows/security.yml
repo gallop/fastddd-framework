@@ -57,7 +57,11 @@ jobs:
       # only sees them once they are in the local repository. Then `aggregate`, which scans every
       # module and writes one report into target/ at the root (the file uploaded below). With the
       # `check` goal instead the reactor stops at the first module that fails the CVSS gate.
-      continue-on-error: true
+      # This step is the gate, so there is no continue-on-error: a dependency at CVSS 7 or above
+      # fails it once the report is written (the upload below still runs). A finding that cannot be
+      # fixed yet has to be listed in dependency-check-suppressions.xml with a reason and an expiry
+      # date; nothing else is exempt. To block merges on red, the check this job publishes
+      # ("Dependency Vulnerability Scan") has to be required in the branch protection of main.
       env:
         NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
       run: |
