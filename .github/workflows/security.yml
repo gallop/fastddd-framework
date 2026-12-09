@@ -70,6 +70,7 @@ jobs:
           -DnvdApiKeyEnvironmentVariable=NVD_API_KEY \
           -Dformats=HTML,XML,JSON \
           -DfailBuildOnCVSS=7 \
+          -DsuppressionFiles=dependency-check-suppressions.xml \
           -DretireJsAnalyzerEnabled=false \
           -DnodeAnalyzerEnabled=false \
           -DnuspecAnalyzerEnabled=false \

@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<suppressions xmlns="https://jeremylong.github.io/DependencyCheck/dependency-suppression/1.3.0.xsd">
+  <!--
+    漏洞扫描（OWASP Dependency-Check，CI 的 Security Scan）的压制清单：CVSS >= 7 的条目里，当前修不了的、
+    或者修复方案还没验证完的，逐条写在这里，带理由和到期日。没有写进来的 CVSS >= 7 条目会让 Security Scan
+    失败。到期日（until）一过，这一条自动恢复报出，必须重新处理：要么升级依赖后删掉这一条，要么写明新的理由。
+    文件由当时的扫描报告生成，报告里出现的是哪一版就写哪一版：依赖一旦升级，坐标对不上，这一条自然失效。
+    CVSS < 7 的条目不压制，照常出现在报告里。
+  -->
+  <!-- Spring 家族：当前版本线上没有修复版本（到期 2027-06-30） -->
+  <suppress until="2027-06-30">
+    <notes><![CDATA[CVE-2026-47851（CVSS 7.5）。Spring Boot 3.5.16 是 3.5 线的最后一个版本，受管的 Spring Framework 6.2.19 / Spring Security 6.5.11 / Spring AI 1.1.8 之后没有可升的版本；修复版本（6.2.20 / 6.5.12 / 1.1.9）不在 Maven Central 上，要迁移到 Spring Boot 4 才能拿到。压制到到期日为止：到期前重新评估 Boot 4 迁移，到期后自动恢复报出。]]></notes>
+    <gav regex="true">^org\.springframework\.ai:spring-ai-model:1\.1\.8$</gav>
+    <cve>CVE-2026-47851</cve>
+  </suppress>
+  <suppress until="2027-06-30">
+    <notes><![CDATA[CVE-2026-47852（CVSS 7.5）。Spring Boot 3.5.16 是 3.5 线的最后一个版本，受管的 Spring Framework 6.2.19 / Spring Security 6.5.11 / Spring AI 1.1.8 之后没有可升的版本；修复版本（6.2.20 / 6.5.12 / 1.1.9）不在 Maven Central 上，要迁移到 Spring Boot 4 才能拿到。压制到到期日为止：到期前重新评估 Boot 4 迁移，到期后自动恢复报出。]]></notes>
+    <gav regex="true">^org\.springframework\.ai:spring-ai-model:1\.1\.8$</gav>
+    <cve>CVE-2026-47852</cve>
+  </suppress>
+  <suppress until="2027-06-30">
+    <notes><![CDATA[CVE-2026-59318（CVSS 9.8）。Spring Boot 3.5.16 是 3.5 线的最后一个版本，受管的 Spring Framework 6.2.19 / Spring Security 6.5.11 / Spring AI 1.1.8 之后没有可升的版本；修复版本（6.2.20 / 6.5.12 / 1.1.9）不在 Maven Central 上，要迁移到 Spring Boot 4 才能拿到。压制到到期日为止：到期前重新评估 Boot 4 迁移，到期后自动恢复报出。]]></notes>
+    <gav regex="true">^org\.springframework\.ai:spring-ai-model:1\.1\.8$</gav>
+    <cve>CVE-2026-59318</cve>
+  </suppress>
+  <suppress until="2027-06-30">
+    <notes><![CDATA[CVE-2026-41707（CVSS 7.4）。Spring Boot 3.5.16 是 3.5 线的最后一个版本，受管的 Spring Framework 6.2.19 / Spring Security 6.5.11 / Spring AI 1.1.8 之后没有可升的版本；修复版本（6.2.20 / 6.5.12 / 1.1.9）不在 Maven Central 上，要迁移到 Spring Boot 4 才能拿到。压制到到期日为止：到期前重新评估 Boot 4 迁移，到期后自动恢复报出。]]></notes>
+    <gav regex="true">^org\.springframework\.security:spring-security-core:6\.5\.11$</gav>
+    <cve>CVE-2026-41707</cve>
+  </suppress>
+  <suppress until="2027-06-30">
+    <notes><![CDATA[CVE-2026-47841（CVSS 7.4）。Spring Boot 3.5.16 是 3.5 线的最后一个版本，受管的 Spring Framework 6.2.19 / Spring Security 6.5.11 / Spring AI 1.1.8 之后没有可升的版本；修复版本（6.2.20 / 6.5.12 / 1.1.9）不在 Maven Central 上，要迁移到 Spring Boot 4 才能拿到。压制到到期日为止：到期前重新评估 Boot 4 迁移，到期后自动恢复报出。]]></notes>
+    <gav regex="true">^org\.springframework\.security:spring-security-core:6\.5\.11$</gav>
+    <cve>CVE-2026-47841</cve>
+  </suppress>
+  <suppress until="2027-06-30">
+    <notes><![CDATA[CVE-2026-59270（CVSS 9.1）。Spring Boot 3.5.16 是 3.5 线的最后一个版本，受管的 Spring Framework 6.2.19 / Spring Security 6.5.11 / Spring AI 1.1.8 之后没有可升的版本；修复版本（6.2.20 / 6.5.12 / 1.1.9）不在 Maven Central 上，要迁移到 Spring Boot 4 才能拿到。压制到到期日为止：到期前重新评估 Boot 4 迁移，到期后自动恢复报出。]]></notes>
+    <gav regex="true">^org\.springframework\.security:spring-security-core:6\.5\.11$</gav>
+    <cve>CVE-2026-59270</cve>
+  </suppress>
+  <suppress until="2027-06-30">
+    <notes><![CDATA[CVE-2026-47884（CVSS 9.8）。Spring Boot 3.5.16 是 3.5 线的最后一个版本，受管的 Spring Framework 6.2.19 / Spring Security 6.5.11 / Spring AI 1.1.8 之后没有可升的版本；修复版本（6.2.20 / 6.5.12 / 1.1.9）不在 Maven Central 上，要迁移到 Spring Boot 4 才能拿到。压制到到期日为止：到期前重新评估 Boot 4 迁移，到期后自动恢复报出。]]></notes>
+    <gav regex="true">^org\.springframework:spring-core:6\.2\.19$</gav>
+    <cve>CVE-2026-47884</cve>
+  </suppress>
+  <suppress until="2027-06-30">
+    <notes><![CDATA[CVE-2026-47885（CVSS 7.5）。Spring Boot 3.5.16 是 3.5 线的最后一个版本，受管的 Spring Framework 6.2.19 / Spring Security 6.5.11 / Spring AI 1.1.8 之后没有可升的版本；修复版本（6.2.20 / 6.5.12 / 1.1.9）不在 Maven Central 上，要迁移到 Spring Boot 4 才能拿到。压制到到期日为止：到期前重新评估 Boot 4 迁移，到期后自动恢复报出。]]></notes>
+    <gav regex="true">^org\.springframework:spring-core:6\.2\.19$</gav>
+    <cve>CVE-2026-47885</cve>
+  </suppress>
+  <suppress until="2027-06-30">
+    <notes><![CDATA[CVE-2026-47886（CVSS 7.5）。Spring Boot 3.5.16 是 3.5 线的最后一个版本，受管的 Spring Framework 6.2.19 / Spring Security 6.5.11 / Spring AI 1.1.8 之后没有可升的版本；修复版本（6.2.20 / 6.5.12 / 1.1.9）不在 Maven Central 上，要迁移到 Spring Boot 4 才能拿到。压制到到期日为止：到期前重新评估 Boot 4 迁移，到期后自动恢复报出。]]></notes>
+    <gav regex="true">^org\.springframework:spring-core:6\.2\.19$</gav>
+    <cve>CVE-2026-47886</cve>
+  </suppress>
+  <suppress until="2027-06-30">
+    <notes><![CDATA[CVE-2026-47888（CVSS 7.5）。Spring Boot 3.5.16 是 3.5 线的最后一个版本，受管的 Spring Framework 6.2.19 / Spring Security 6.5.11 / Spring AI 1.1.8 之后没有可升的版本；修复版本（6.2.20 / 6.5.12 / 1.1.9）不在 Maven Central 上，要迁移到 Spring Boot 4 才能拿到。压制到到期日为止：到期前重新评估 Boot 4 迁移，到期后自动恢复报出。]]></notes>
+    <gav regex="true">^org\.springframework:spring-core:6\.2\.19$</gav>
+    <cve>CVE-2026-47888</cve>
+  </suppress>
+  <suppress until="2027-06-30">
+    <notes><![CDATA[CVE-2026-47889（CVSS 7.5）。Spring Boot 3.5.16 是 3.5 线的最后一个版本，受管的 Spring Framework 6.2.19 / Spring Security 6.5.11 / Spring AI 1.1.8 之后没有可升的版本；修复版本（6.2.20 / 6.5.12 / 1.1.9）不在 Maven Central 上，要迁移到 Spring Boot 4 才能拿到。压制到到期日为止：到期前重新评估 Boot 4 迁移，到期后自动恢复报出。]]></notes>
+    <gav regex="true">^org\.springframework:spring-core:6\.2\.19$</gav>
+    <cve>CVE-2026-47889</cve>
+  </suppress>
+  <suppress until="2027-06-30">
+    <notes><![CDATA[CVE-2026-47890（CVSS 9.8）。Spring Boot 3.5.16 是 3.5 线的最后一个版本，受管的 Spring Framework 6.2.19 / Spring Security 6.5.11 / Spring AI 1.1.8 之后没有可升的版本；修复版本（6.2.20 / 6.5.12 / 1.1.9）不在 Maven Central 上，要迁移到 Spring Boot 4 才能拿到。压制到到期日为止：到期前重新评估 Boot 4 迁移，到期后自动恢复报出。]]></notes>
+    <gav regex="true">^org\.springframework:spring-core:6\.2\.19$</gav>
+    <cve>CVE-2026-47890</cve>
+  </suppress>
+  <suppress until="2027-06-30">
+    <notes><![CDATA[CVE-2026-47891（CVSS 9.8）。Spring Boot 3.5.16 是 3.5 线的最后一个版本，受管的 Spring Framework 6.2.19 / Spring Security 6.5.11 / Spring AI 1.1.8 之后没有可升的版本；修复版本（6.2.20 / 6.5.12 / 1.1.9）不在 Maven Central 上，要迁移到 Spring Boot 4 才能拿到。压制到到期日为止：到期前重新评估 Boot 4 迁移，到期后自动恢复报出。]]></notes>
+    <gav regex="true">^org\.springframework:spring-core:6\.2\.19$</gav>
+    <cve>CVE-2026-47891</cve>
+  </suppress>
+  <suppress until="2027-06-30">
+    <notes><![CDATA[CVE-2026-47892（CVSS 9.8）。Spring Boot 3.5.16 是 3.5 线的最后一个版本，受管的 Spring Framework 6.2.19 / Spring Security 6.5.11 / Spring AI 1.1.8 之后没有可升的版本；修复版本（6.2.20 / 6.5.12 / 1.1.9）不在 Maven Central 上，要迁移到 Spring Boot 4 才能拿到。压制到到期日为止：到期前重新评估 Boot 4 迁移，到期后自动恢复报出。]]></notes>
+    <gav regex="true">^org\.springframework:spring-core:6\.2\.19$</gav>
+    <cve>CVE-2026-47892</cve>
+  </suppress>
+  <suppress until="2027-06-30">
+    <notes><![CDATA[CVE-2026-47893（CVSS 7.5）。Spring Boot 3.5.16 是 3.5 线的最后一个版本，受管的 Spring Framework 6.2.19 / Spring Security 6.5.11 / Spring AI 1.1.8 之后没有可升的版本；修复版本（6.2.20 / 6.5.12 / 1.1.9）不在 Maven Central 上，要迁移到 Spring Boot 4 才能拿到。压制到到期日为止：到期前重新评估 Boot 4 迁移，到期后自动恢复报出。]]></notes>
+    <gav regex="true">^org\.springframework:spring-core:6\.2\.19$</gav>
+    <cve>CVE-2026-47893</cve>
+  </suppress>
+  <suppress until="2027-06-30">
+    <notes><![CDATA[CVE-2026-59282（CVSS 7.5）。Spring Boot 3.5.16 是 3.5 线的最后一个版本，受管的 Spring Framework 6.2.19 / Spring Security 6.5.11 / Spring AI 1.1.8 之后没有可升的版本；修复版本（6.2.20 / 6.5.12 / 1.1.9）不在 Maven Central 上，要迁移到 Spring Boot 4 才能拿到。压制到到期日为止：到期前重新评估 Boot 4 迁移，到期后自动恢复报出。]]></notes>
+    <gav regex="true">^org\.springframework:spring-core:6\.2\.19$</gav>
+    <cve>CVE-2026-59282</cve>
+  </suppress>
+  <suppress until="2027-06-30">
+    <notes><![CDATA[CVE-2026-59283（CVSS 9.1）。Spring Boot 3.5.16 是 3.5 线的最后一个版本，受管的 Spring Framework 6.2.19 / Spring Security 6.5.11 / Spring AI 1.1.8 之后没有可升的版本；修复版本（6.2.20 / 6.5.12 / 1.1.9）不在 Maven Central 上，要迁移到 Spring Boot 4 才能拿到。压制到到期日为止：到期前重新评估 Boot 4 迁移，到期后自动恢复报出。]]></notes>
+    <gav regex="true">^org\.springframework:spring-core:6\.2\.19$</gav>
+    <cve>CVE-2026-59283</cve>
+  </suppress>
+  <suppress until="2027-06-30">
+    <notes><![CDATA[CVE-2026-59313（CVSS 9.8）。Spring Boot 3.5.16 是 3.5 线的最后一个版本，受管的 Spring Framework 6.2.19 / Spring Security 6.5.11 / Spring AI 1.1.8 之后没有可升的版本；修复版本（6.2.20 / 6.5.12 / 1.1.9）不在 Maven Central 上，要迁移到 Spring Boot 4 才能拿到。压制到到期日为止：到期前重新评估 Boot 4 迁移，到期后自动恢复报出。]]></notes>
+    <gav regex="true">^org\.springframework:spring-core:6\.2\.19$</gav>
+    <cve>CVE-2026-59313</cve>
+  </suppress>
+  <!-- RocketMQ 链：升级待验证（到期 2027-01-31） -->
+  <suppress until="2027-01-31">
+    <notes><![CDATA[CVE-2022-25845（CVSS 9.8）。fast-ddd-event 的 rocketmq-spring-boot-starter 2.2.3 带进来的。升级到 2.3.6 需要真实的 RocketMQ 环境跑测试（依赖 RocketMQ 的测试在 CI 和本机都按环境跳过），验证之前先压制。到期前要么完成升级并删掉这几条，要么重新评估；到期后自动恢复报出。]]></notes>
+    <gav regex="true">^com\.alibaba:fastjson:1\.2\.69_noneautotype$</gav>
+    <cve>CVE-2022-25845</cve>
+  </suppress>
+  <suppress until="2027-01-31">
+    <notes><![CDATA[CVE-2023-2976（CVSS 7.1）。fast-ddd-event 的 rocketmq-spring-boot-starter 2.2.3 带进来的。升级到 2.3.6 需要真实的 RocketMQ 环境跑测试（依赖 RocketMQ 的测试在 CI 和本机都按环境跳过），验证之前先压制。到期前要么完成升级并删掉这几条，要么重新评估；到期后自动恢复报出。]]></notes>
+    <gav regex="true">^com\.google\.guava:guava:31\.0\.1-jre$</gav>
+    <cve>CVE-2023-2976</cve>
+  </suppress>
+  <suppress until="2027-01-31">
+    <notes><![CDATA[CVE-2022-3171（CVSS 7.5）。fast-ddd-event 的 rocketmq-spring-boot-starter 2.2.3 带进来的。升级到 2.3.6 需要真实的 RocketMQ 环境跑测试（依赖 RocketMQ 的测试在 CI 和本机都按环境跳过），验证之前先压制。到期前要么完成升级并删掉这几条，要么重新评估；到期后自动恢复报出。]]></notes>
+    <gav regex="true">^com\.google\.protobuf:protobuf-java:3\.20\.1$</gav>
+    <cve>CVE-2022-3171</cve>
+  </suppress>
+  <suppress until="2027-01-31">
+    <notes><![CDATA[CVE-2022-3509（CVSS 7.5）。fast-ddd-event 的 rocketmq-spring-boot-starter 2.2.3 带进来的。升级到 2.3.6 需要真实的 RocketMQ 环境跑测试（依赖 RocketMQ 的测试在 CI 和本机都按环境跳过），验证之前先压制。到期前要么完成升级并删掉这几条，要么重新评估；到期后自动恢复报出。]]></notes>
+    <gav regex="true">^com\.google\.protobuf:protobuf-java:3\.20\.1$</gav>
+    <cve>CVE-2022-3509</cve>
+  </suppress>
+  <suppress until="2027-01-31">
+    <notes><![CDATA[CVE-2022-3510（CVSS 7.5）。fast-ddd-event 的 rocketmq-spring-boot-starter 2.2.3 带进来的。升级到 2.3.6 需要真实的 RocketMQ 环境跑测试（依赖 RocketMQ 的测试在 CI 和本机都按环境跳过），验证之前先压制。到期前要么完成升级并删掉这几条，要么重新评估；到期后自动恢复报出。]]></notes>
+    <gav regex="true">^com\.google\.protobuf:protobuf-java:3\.20\.1$</gav>
+    <cve>CVE-2022-3510</cve>
+  </suppress>
+  <suppress until="2027-01-31">
+    <notes><![CDATA[CVE-2024-7254（CVSS 8.7）。fast-ddd-event 的 rocketmq-spring-boot-starter 2.2.3 带进来的。升级到 2.3.6 需要真实的 RocketMQ 环境跑测试（依赖 RocketMQ 的测试在 CI 和本机都按环境跳过），验证之前先压制。到期前要么完成升级并删掉这几条，要么重新评估；到期后自动恢复报出。]]></notes>
+    <gav regex="true">^com\.google\.protobuf:protobuf-java:3\.20\.1$</gav>
+    <cve>CVE-2024-7254</cve>
+  </suppress>
+  <suppress until="2027-01-31">
+    <notes><![CDATA[CVE-2025-48734（CVSS 8.8）。fast-ddd-event 的 rocketmq-spring-boot-starter 2.2.3 带进来的。升级到 2.3.6 需要真实的 RocketMQ 环境跑测试（依赖 RocketMQ 的测试在 CI 和本机都按环境跳过），验证之前先压制。到期前要么完成升级并删掉这几条，要么重新评估；到期后自动恢复报出。]]></notes>
+    <gav regex="true">^commons-beanutils:commons-beanutils:1\.9\.4$</gav>
+    <cve>CVE-2025-48734</cve>
+  </suppress>
+  <suppress until="2027-01-31">
+    <notes><![CDATA[CVE-2023-33246（CVSS 9.8）。fast-ddd-event 的 rocketmq-spring-boot-starter 2.2.3 带进来的。升级到 2.3.6 需要真实的 RocketMQ 环境跑测试（依赖 RocketMQ 的测试在 CI 和本机都按环境跳过），验证之前先压制。到期前要么完成升级并删掉这几条，要么重新评估；到期后自动恢复报出。]]></notes>
+    <gav regex="true">^org\.apache\.rocketmq:rocketmq-acl:5\.0\.0$</gav>
+    <cve>CVE-2023-33246</cve>
+  </suppress>
+  <suppress until="2027-01-31">
+    <notes><![CDATA[CVE-2023-37582（CVSS 9.8）。fast-ddd-event 的 rocketmq-spring-boot-starter 2.2.3 带进来的。升级到 2.3.6 需要真实的 RocketMQ 环境跑测试（依赖 RocketMQ 的测试在 CI 和本机都按环境跳过），验证之前先压制。到期前要么完成升级并删掉这几条，要么重新评估；到期后自动恢复报出。]]></notes>
+    <gav regex="true">^org\.apache\.rocketmq:rocketmq-acl:5\.0\.0$</gav>
+    <cve>CVE-2023-37582</cve>
+  </suppress>
+  <suppress until="2027-01-31">
+    <notes><![CDATA[CVE-2024-23321（CVSS 8.8）。fast-ddd-event 的 rocketmq-spring-boot-starter 2.2.3 带进来的。升级到 2.3.6 需要真实的 RocketMQ 环境跑测试（依赖 RocketMQ 的测试在 CI 和本机都按环境跳过），验证之前先压制。到期前要么完成升级并删掉这几条，要么重新评估；到期后自动恢复报出。]]></notes>
+    <gav regex="true">^org\.apache\.rocketmq:rocketmq-acl:5\.0\.0$</gav>
+    <cve>CVE-2024-23321</cve>
+  </suppress>
+  <suppress until="2027-01-31">
+    <notes><![CDATA[CVE-2023-33246（CVSS 9.8）。fast-ddd-event 的 rocketmq-spring-boot-starter 2.2.3 带进来的。升级到 2.3.6 需要真实的 RocketMQ 环境跑测试（依赖 RocketMQ 的测试在 CI 和本机都按环境跳过），验证之前先压制。到期前要么完成升级并删掉这几条，要么重新评估；到期后自动恢复报出。]]></notes>
+    <gav regex="true">^org\.apache\.rocketmq:rocketmq-proto:2\.0\.0$</gav>
+    <cve>CVE-2023-33246</cve>
+  </suppress>
+  <suppress until="2027-01-31">
+    <notes><![CDATA[CVE-2023-37582（CVSS 9.8）。fast-ddd-event 的 rocketmq-spring-boot-starter 2.2.3 带进来的。升级到 2.3.6 需要真实的 RocketMQ 环境跑测试（依赖 RocketMQ 的测试在 CI 和本机都按环境跳过），验证之前先压制。到期前要么完成升级并删掉这几条，要么重新评估；到期后自动恢复报出。]]></notes>
+    <gav regex="true">^org\.apache\.rocketmq:rocketmq-proto:2\.0\.0$</gav>
+    <cve>CVE-2023-37582</cve>
+  </suppress>
+  <suppress until="2027-01-31">
+    <notes><![CDATA[CVE-2023-33246（CVSS 9.8）。fast-ddd-event 的 rocketmq-spring-boot-starter 2.2.3 带进来的。升级到 2.3.6 需要真实的 RocketMQ 环境跑测试（依赖 RocketMQ 的测试在 CI 和本机都按环境跳过），验证之前先压制。到期前要么完成升级并删掉这几条，要么重新评估；到期后自动恢复报出。]]></notes>
+    <gav regex="true">^org\.apache\.rocketmq:rocketmq-spring-boot:2\.2\.3$</gav>
+    <cve>CVE-2023-33246</cve>
+  </suppress>
+  <suppress until="2027-01-31">
+    <notes><![CDATA[CVE-2023-37582（CVSS 9.8）。fast-ddd-event 的 rocketmq-spring-boot-starter 2.2.3 带进来的。升级到 2.3.6 需要真实的 RocketMQ 环境跑测试（依赖 RocketMQ 的测试在 CI 和本机都按环境跳过），验证之前先压制。到期前要么完成升级并删掉这几条，要么重新评估；到期后自动恢复报出。]]></notes>
+    <gav regex="true">^org\.apache\.rocketmq:rocketmq-spring-boot:2\.2\.3$</gav>
+    <cve>CVE-2023-37582</cve>
+  </suppress>
+  <!-- mysql-connector-j：升级待验证（到期 2027-01-31） -->
+  <suppress until="2027-01-31">
+    <notes><![CDATA[CVE-2026-60586（CVSS 7.7）。9.7.0 之后的修复版本不在 Maven Central 上（再往后是 26.x）。升到 26.x 需要对着真实的 MySQL 跑测试（依赖 MySQL 的测试在 CI 和本机都按环境跳过），验证之前先压制。到期前要么完成升级并删掉这几条，要么重新评估；到期后自动恢复报出。]]></notes>
+    <gav regex="true">^com\.mysql:mysql-connector-j:9\.7\.0$</gav>
+    <cve>CVE-2026-60586</cve>
+  </suppress>
+  <suppress until="2027-01-31">
+    <notes><![CDATA[CVE-2026-60623（CVSS 7.1）。9.7.0 之后的修复版本不在 Maven Central 上（再往后是 26.x）。升到 26.x 需要对着真实的 MySQL 跑测试（依赖 MySQL 的测试在 CI 和本机都按环境跳过），验证之前先压制。到期前要么完成升级并删掉这几条，要么重新评估；到期后自动恢复报出。]]></notes>
+    <gav regex="true">^com\.mysql:mysql-connector-j:9\.7\.0$</gav>
+    <cve>CVE-2026-60623</cve>
+  </suppress>
+  <!-- kotlin-stdlib：漏洞不在运行期路径上（到期 2027-06-30） -->
+  <suppress until="2027-06-30">
+    <notes><![CDATA[CVE-2026-53914（CVSS 9.8）。meilisearch-java 0.16.1 带入，只在 fast-ddd-search 的运行期 classpath 上。CVE-2026-53914 在 Kotlin 构建缓存的反序列化里，框架运行时不走这条路径。升级 meilisearch-java 才能带走它（客户端版本跨度大，单独评估）。]]></notes>
+    <gav regex="true">^org\.jetbrains\.kotlin:kotlin-stdlib:1\.9\.25$</gav>
+    <cve>CVE-2026-53914</cve>
+  </suppress>
+</suppressions>

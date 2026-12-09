@@ -224,7 +224,8 @@ jobs:
         ./mvnw ${{ env.MAVEN_CLI_OPTS }} org.owasp:dependency-check-maven:aggregate \
           -DnvdApiKeyEnvironmentVariable=NVD_API_KEY \
           -Dformats=HTML,XML,JSON \
-          -DfailBuildOnCVSS=7
+          -DfailBuildOnCVSS=7 \
+          -DsuppressionFiles=dependency-check-suppressions.xml
       continue-on-error: true
 
     - name: Upload dependency check report
