@@ -774,6 +774,7 @@ mybatis-plus:
 logging:
   level:
     com.gallop.fastddd: DEBUG
+  # Optional, only for ELK (needs fast-ddd-monitor); without it Spring Boot's default console format is used
   config: classpath:logback-elk.xml
 
 # 管理端点

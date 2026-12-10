@@ -10,6 +10,19 @@ for business-system upgrade steps see [docs/UPGRADE_GUIDE.md](docs/UPGRADE_GUIDE
 
 ---
 
+## [Unreleased]
+
+### Fixed
+
+- **Default logging back to Spring Boot's console format** (`fast-ddd-web`, `fast-ddd-monitor`): both modules shipped a `logback-spring.xml` in their jar, and an application without a logging configuration of its own had it loaded by Spring Boot. The console printed JSON, a hardcoded log file `logs/fast-ddd-web.log` was written, and the application's `logging.file.name`, `logging.pattern.console`, `logging.structured.format.*` and `logging.logback.rollingpolicy.*` had no effect. The jars no longer carry a logging configuration that Spring Boot loads on its own; applications log by Spring Boot's defaults.
+
+### Changed
+
+- Projects that need JSON logs configure it after upgrading, one of:
+  - `logging.structured.format.console: logstash` (or `ecs`), Spring Boot's built-in structured logging.
+  - `logging.config: classpath:logback-elk.xml` (requires `fast-ddd-monitor`), which writes SQL monitoring logs as a JSON file.
+- A project whose own `logback-spring.xml` uses `LogstashEncoder`, and received `logstash-logback-encoder` through `fast-ddd-web` so far, has to declare the dependency itself (its version is managed by `fastddd-bom`).
+
 ## [1.1.4] - 2026-12-09
 
 ### Fixed
