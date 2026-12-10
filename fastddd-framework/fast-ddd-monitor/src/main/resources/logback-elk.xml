@@ -143,8 +143,9 @@
     <logger name="org.mybatis" level="DEBUG"/>
     <logger name="com.baomidou.mybatisplus" level="DEBUG"/>
 
-    <!-- Development profile configuration -->
-    <springProfile name="dev">
+    <!-- Everything but test and prod: a dev profile, a profile with another name, or no profile at all.
+         There must always be exactly one of these three blocks active, otherwise nothing is logged. -->
+    <springProfile name="!test &amp; !prod">
         <root level="INFO">
             <appender-ref ref="CONSOLE"/>
             <appender-ref ref="ASYNC_LOGSTASH"/>
