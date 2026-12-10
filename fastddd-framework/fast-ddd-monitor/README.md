@@ -19,9 +19,9 @@ FastDDD SQL监控模块提供了全面的SQL执行监控、性能分析和可视
 - **自定义标签**: 支持按Mapper方法、操作类型等维度聚合
 
 ### 📝 日志记录与分析
-- **ELK集成**: 结构化日志输出，便于Elasticsearch索引
-- **慢查询日志**: 单独记录慢查询详情
-- **JSON格式**: 使用Logstash编码器输出标准JSON格式
+- **SQL执行日志**: 每条 SQL 的耗时和类型写进应用日志，由 `elk-enabled` 控制
+- **ELK集成**: 配置 `logging.config=classpath:logback-elk.xml` 后，SQL 监控日志写成单独的 JSON 文件
+- **JSON格式**: ELK 模板使用Logstash编码器输出标准JSON格式
 - **上下文信息**: 包含线程、方法、参数等完整上下文
 
 ### 📈 可视化监控
@@ -174,10 +174,12 @@ curl -X POST http://localhost:8080/actuator/sql-monitoring/disable
 
 ### 日志配置
 
-使用Logback进行日志配置，支持按环境区分输出：
+模块的 jar 里不带 Logback 配置，日志按 Spring Boot 的默认规则输出：控制台是普通文本格式。
 
-- **开发环境**: 控制台输出，便于调试
-- **生产环境**: 文件输出，JSON格式，便于ELK收集
+需要 JSON 日志时自己配置，二选一：
+
+- **Spring Boot 内置的结构化日志**: 配置 `logging.structured.format.console=logstash`（或 `ecs`）
+- **ELK 模板**: 配置 `logging.config=classpath:logback-elk.xml`，应用日志、错误日志和 SQL 监控日志各写成一个 JSON 文件。模板按 `dev`、`test`、`prod` 三个 profile 配置输出，启动时要激活其中一个
 
 ## 监控指标说明
 

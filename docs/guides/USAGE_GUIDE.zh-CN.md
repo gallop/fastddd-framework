@@ -774,6 +774,7 @@ mybatis-plus:
 logging:
   level:
     com.gallop.fastddd: DEBUG
+  # 可选：接入 ELK 时才配置（需要依赖 fast-ddd-monitor）；不配置时是 Spring Boot 默认的控制台格式
   config: classpath:logback-elk.xml
 
 # 管理端点
