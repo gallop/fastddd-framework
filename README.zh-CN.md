@@ -49,7 +49,7 @@ FastDDD Framework Community 是面向 Java 21 与 Spring Boot 3.5 的 DDD 运行
 **新项目——用配套工具链插件一键生成脚手架**（充血模型 + PostgreSQL + 两个限界上下文）：
 
 ```bash
-mvn io.github.gallop.fastddd:fastddd-maven-plugin:1.0.7:init-project \
+mvn io.github.gallop.fastddd:fastddd-maven-plugin:1.0.8:init-project \
   -Dinit.groupId=com.example \
   -Dinit.artifactId=shop \
   -Dinit.package=com.example.shop \

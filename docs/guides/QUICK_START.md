@@ -35,16 +35,15 @@ CREATE TABLE t_user (
 ### 2. Generate Code
 
 ```bash
-mvn io.github.gallop.fastddd:fastddd-maven-plugin:1.0.7:generate-code \
+mvn io.github.gallop.fastddd:fastddd-maven-plugin:1.0.8:generate-code \
   -Dcodegen.url=jdbc:mysql://localhost:3306/your_db \
-  -Dcodegen.driverClassName=com.mysql.cj.jdbc.Driver \
   -Dcodegen.username=root \
   -Dcodegen.password="$CODEGEN_DB_PASSWORD" \
   -Dcodegen.basePackage=com.example.project \
   -Dcodegen.tablePrefix=t_
 ```
 
-`driverClassName` has to be passed explicitly with plugin 1.0.7: without it `generate-code` fails before it connects (#8). For a database other than MySQL, use that database's driver class.
+`driverClassName` is optional with plugin 1.0.8: the driver is detected from the JDBC URL (`jdbc:mysql:`, `jdbc:postgresql:`, `jdbc:oracle:`, `jdbc:sqlserver:`, `jdbc:h2:`). The plugin bundles the JDBC drivers for MySQL, PostgreSQL, Oracle and SQL Server, so no extra dependency is needed for them; for any other database, add its driver under `<dependencies>` of the plugin in the project's `pom.xml`. With plugin 1.0.7, `generate-code` failed before it connected unless `driverClassName` was passed (#8).
 
 ### 3. Use the Generated Code
 
@@ -238,9 +237,8 @@ public class OrderCommandController extends CommandController<CreateOrderCommand
 Use the Maven plugin to generate rich-model code:
 
 ```bash
-mvn io.github.gallop.fastddd:fastddd-maven-plugin:1.0.7:generate-code \
+mvn io.github.gallop.fastddd:fastddd-maven-plugin:1.0.8:generate-code \
   -Dcodegen.url=jdbc:mysql://localhost:3306/your_db \
-  -Dcodegen.driverClassName=com.mysql.cj.jdbc.Driver \
   -Dcodegen.username=root \
   -Dcodegen.password=123456 \
   -Dcodegen.basePackage=com.example.project \
