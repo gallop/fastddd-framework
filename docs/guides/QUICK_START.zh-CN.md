@@ -35,16 +35,15 @@ CREATE TABLE t_user (
 ### 2. 生成代码
 
 ```bash
-mvn io.github.gallop.fastddd:fastddd-maven-plugin:1.0.7:generate-code \
+mvn io.github.gallop.fastddd:fastddd-maven-plugin:1.0.8:generate-code \
   -Dcodegen.url=jdbc:mysql://localhost:3306/your_db \
-  -Dcodegen.driverClassName=com.mysql.cj.jdbc.Driver \
   -Dcodegen.username=root \
   -Dcodegen.password="$CODEGEN_DB_PASSWORD" \
   -Dcodegen.basePackage=com.example.project \
   -Dcodegen.tablePrefix=t_
 ```
 
-插件 1.0.7 必须显式传 `driverClassName`，不传的话 `generate-code` 在连接数据库之前就失败（#8）。数据库不是 MySQL 时，换成对应的驱动类。
+插件 1.0.8 起 `driverClassName` 可以不传：按 JDBC URL 自动检测驱动（`jdbc:mysql:`、`jdbc:postgresql:`、`jdbc:oracle:`、`jdbc:sqlserver:`、`jdbc:h2:`）。插件自带 MySQL、PostgreSQL、Oracle、SQL Server 的 JDBC 驱动，用这几个数据库不需要额外加依赖；其他数据库要把驱动加到项目 `pom.xml` 里插件的 `<dependencies>` 下。插件 1.0.7 不传 `driverClassName` 的话，`generate-code` 在连接数据库之前就失败（#8）。
 
 ### 3. 使用生成的代码
 
@@ -238,9 +237,8 @@ public class OrderCommandController extends CommandController<CreateOrderCommand
 使用 Maven 插件生成充血模型代码：
 
 ```bash
-mvn io.github.gallop.fastddd:fastddd-maven-plugin:1.0.7:generate-code \
+mvn io.github.gallop.fastddd:fastddd-maven-plugin:1.0.8:generate-code \
   -Dcodegen.url=jdbc:mysql://localhost:3306/your_db \
-  -Dcodegen.driverClassName=com.mysql.cj.jdbc.Driver \
   -Dcodegen.username=root \
   -Dcodegen.password=123456 \
   -Dcodegen.basePackage=com.example.project \

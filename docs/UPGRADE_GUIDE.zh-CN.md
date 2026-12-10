@@ -609,7 +609,7 @@ FastDDD 1.0 默认 HMAC JWT 使用 HS512。`JWT_SECRET` 必须至少 64 个 UTF-
 - [ ] API 文档端点可达（SpringDoc 2.8.17 / Knife4j 4.5.0：`/v3/api-docs`、`/doc.html`）。
 - [ ] 安全认证（JWT / 验证码）链路正常（fast-ddd-security-starter）。
 - [ ] 监控指标（`/actuator/prometheus`，Micrometer 1.15.12）正常输出。
-- [ ] 代码生成插件可用（仅项目实际使用时）：`./mvnw io.github.gallop.fastddd:fastddd-maven-plugin:1.0.7:help`。
+- [ ] 代码生成插件可用（仅项目实际使用时）：`./mvnw io.github.gallop.fastddd:fastddd-maven-plugin:1.0.8:help`。
 - [ ] 自身业务核心用例全量回归（业务侧主导）。
 
 ---

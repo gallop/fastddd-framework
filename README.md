@@ -49,7 +49,7 @@ Module sources live in [`fastddd-framework/`](fastddd-framework/); the single ve
 **New project — scaffold it with the companion tooling plugin** (RICH model, PostgreSQL, two bounded contexts):
 
 ```bash
-mvn io.github.gallop.fastddd:fastddd-maven-plugin:1.0.7:init-project \
+mvn io.github.gallop.fastddd:fastddd-maven-plugin:1.0.8:init-project \
   -Dinit.groupId=com.example \
   -Dinit.artifactId=shop \
   -Dinit.package=com.example.shop \
