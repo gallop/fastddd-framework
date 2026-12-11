@@ -15,12 +15,15 @@ for business-system upgrade steps see [docs/UPGRADE_GUIDE.md](docs/UPGRADE_GUIDE
 ### Fixed
 
 - **Default logging back to Spring Boot's console format** (`fast-ddd-web`, `fast-ddd-monitor`): both modules shipped a `logback-spring.xml` in their jar, and an application without a logging configuration of its own had it loaded by Spring Boot. The console printed JSON, a hardcoded log file `logs/fast-ddd-web.log` was written, and the application's `logging.file.name`, `logging.pattern.console`, `logging.structured.format.*` and `logging.logback.rollingpolicy.*` had no effect. The jars no longer carry a logging configuration that Spring Boot loads on its own; applications log by Spring Boot's defaults.
+- **The ELK template logged nothing without an active profile** (`fast-ddd-monitor`): the root logger of `logback-elk.xml` was defined only in the `dev`, `test` and `prod` profile blocks, so with no profile or a profile with another name the application logged nothing at all. Everything except `test` and `prod` now logs the development way (console and files).
+- **Slow queries never reached `logs/slow-query.log`** (`fast-ddd-monitor`): slow queries were logged by the recorder's own logger like any other SQL, so the slow query file wired up in the ELK template stayed empty. Slow queries are now logged by a logger named `SLOW_QUERY`.
 
 ### Changed
 
 - Projects that need JSON logs configure it after upgrading, one of:
   - `logging.structured.format.console: logstash` (or `ecs`), Spring Boot's built-in structured logging.
-  - `logging.config: classpath:logback-elk.xml` (requires `fast-ddd-monitor`), which writes SQL monitoring logs as a JSON file.
+  - `logging.config: classpath:logback-elk.xml` (requires `fast-ddd-monitor`), which writes SQL monitoring logs and slow query logs as separate JSON files.
+- The logger of slow query logs changed from `com.gallop.fastddd.monitor.sql.SqlMonitoringExecutionRecorder` to `SLOW_QUERY`. Projects that filter or alert on the logger name have to follow.
 - A project whose own `logback-spring.xml` uses `LogstashEncoder`, and received `logstash-logback-encoder` through `fast-ddd-web` so far, has to declare the dependency itself (its version is managed by `fastddd-bom`).
 
 ## [1.1.4] - 2026-12-09

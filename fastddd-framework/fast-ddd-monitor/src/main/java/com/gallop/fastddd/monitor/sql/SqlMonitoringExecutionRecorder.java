@@ -3,6 +3,8 @@ package com.gallop.fastddd.monitor.sql;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.logstash.logback.argument.StructuredArguments;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
@@ -23,6 +25,7 @@ import java.util.regex.Pattern;
  *   <li>按 {@link SqlMonitoringProperties#isElkEnabled()} 决定是否输出结构化日志；
  *       日志中的 SQL 文本一律经 {@link SqlMaskingUtils} 脱敏；SQL 文本仅在
  *       {@link SqlMonitoringProperties#isLogParameters()} 开启时才输出。</li>
+ *   <li>慢查询由名为 {@link #SLOW_QUERY_LOGGER_NAME} 的 Logger 单独输出，普通执行由本类的 Logger 输出。</li>
  * </ol>
  *
  * <p>排除规则（{@link SqlMonitoringProperties#getExcludePatterns()}）在记录前生效——
@@ -34,6 +37,13 @@ import java.util.regex.Pattern;
 @Slf4j
 @RequiredArgsConstructor
 public class SqlMonitoringExecutionRecorder {
+
+    /**
+     * 慢查询日志的 Logger 名。ELK 模板（{@code logback-elk.xml}）按这个名字把慢查询接到 {@code logs/slow-query.log}。
+     */
+    public static final String SLOW_QUERY_LOGGER_NAME = "SLOW_QUERY";
+
+    private static final Logger slowQueryLog = LoggerFactory.getLogger(SLOW_QUERY_LOGGER_NAME);
 
     private final SqlMetricsCollector metricsCollector;
     private final SqlMonitoringProperties properties;
@@ -108,7 +118,7 @@ public class SqlMonitoringExecutionRecorder {
         }
 
         if (info.isSlowQuery()) {
-            log.warn("Slow SQL detected: {}ms", info.getExecutionTime(),
+            slowQueryLog.warn("Slow SQL detected: {}ms", info.getExecutionTime(),
                     StructuredArguments.entries(logData));
         } else {
             log.info("SQL executed: {}ms", info.getExecutionTime(),

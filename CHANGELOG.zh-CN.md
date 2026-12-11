@@ -15,12 +15,15 @@
 ### 修复
 
 - **默认日志改回 Spring Boot 的控制台格式**（`fast-ddd-web`、`fast-ddd-monitor`）：两个模块的 jar 里都带着 `logback-spring.xml`，应用没有自己的日志配置文件时会被 Spring Boot 直接加载。结果是控制台输出 JSON，还多出一个写死的日志文件 `logs/fast-ddd-web.log`，应用里的 `logging.file.name`、`logging.pattern.console`、`logging.structured.format.*`、`logging.logback.rollingpolicy.*` 都不生效。现在 jar 里不再带 Spring Boot 会自动加载的日志配置，应用按 Spring Boot 的默认规则输出。
+- **ELK 模板在不激活 profile 时没有任何输出**（`fast-ddd-monitor`）：`logback-elk.xml` 的根 Logger 只写在 `dev`、`test`、`prod` 三个 profile 块里，不激活 profile 或者用别的 profile 名时，应用一行日志都不输出。现在除了 `test` 和 `prod`，其余情况都按开发环境的方式输出（控制台加文件）。
+- **慢查询日志写不进 `logs/slow-query.log`**（`fast-ddd-monitor`）：慢查询和普通 SQL 一样从记录器自己的 Logger 输出，ELK 模板里接好的慢查询文件一直是空的。慢查询现在由名为 `SLOW_QUERY` 的 Logger 输出。
 
 ### 变更
 
 - 需要 JSON 日志的项目，升级后自己配置，二选一：
   - `logging.structured.format.console: logstash`（或 `ecs`），Spring Boot 内置的结构化日志。
-  - `logging.config: classpath:logback-elk.xml`（需要依赖 `fast-ddd-monitor`），SQL 监控日志写成 JSON 文件。
+  - `logging.config: classpath:logback-elk.xml`（需要依赖 `fast-ddd-monitor`），SQL 监控日志和慢查询日志各写成一个 JSON 文件。
+- 慢查询日志的 Logger 名从 `com.gallop.fastddd.monitor.sql.SqlMonitoringExecutionRecorder` 变为 `SLOW_QUERY`。按 Logger 名过滤或者告警的项目要跟着改。
 - 自己的 `logback-spring.xml` 里用到 `LogstashEncoder`、之前靠 `fast-ddd-web` 间接拿到 `logstash-logback-encoder` 的项目，要自己声明这个依赖（版本由 `fastddd-bom` 管理）。
 
 ## [1.1.4] - 2026-12-09
