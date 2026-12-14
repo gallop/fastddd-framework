@@ -1230,7 +1230,7 @@ fastddd:
 
 ```bash
 # 单表代码生成
-mvn io.github.gallop.fastddd:fastddd-maven-plugin:1.0.8:generate-code \
+mvn io.github.gallop.fastddd:fastddd-maven-plugin:1.0.9:generate-code \
   -Dcodegen.url=jdbc:mysql://localhost:3306/your_db \
   -Dcodegen.username=root \
   -Dcodegen.password="$CODEGEN_DB_PASSWORD" \
@@ -1238,7 +1238,7 @@ mvn io.github.gallop.fastddd:fastddd-maven-plugin:1.0.8:generate-code \
   -Dcodegen.tablePrefix=t_
 
 # 项目初始化
-mvn io.github.gallop.fastddd:fastddd-maven-plugin:1.0.8:init-project \
+mvn io.github.gallop.fastddd:fastddd-maven-plugin:1.0.9:init-project \
   -Dinit.groupId=com.example \
   -Dinit.artifactId=my-app \
   -Dinit.modelType=RICH \

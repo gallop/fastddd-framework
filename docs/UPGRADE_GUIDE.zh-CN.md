@@ -609,8 +609,18 @@ FastDDD 1.0 默认 HMAC JWT 使用 HS512。`JWT_SECRET` 必须至少 64 个 UTF-
 - [ ] API 文档端点可达（SpringDoc 2.8.17 / Knife4j 4.5.0：`/v3/api-docs`、`/doc.html`）。
 - [ ] 安全认证（JWT / 验证码）链路正常（fast-ddd-security-starter）。
 - [ ] 监控指标（`/actuator/prometheus`，Micrometer 1.15.12）正常输出。
-- [ ] 代码生成插件可用（仅项目实际使用时）：`./mvnw io.github.gallop.fastddd:fastddd-maven-plugin:1.0.8:help`。
+- [ ] 代码生成插件可用（仅项目实际使用时）：`./mvnw io.github.gallop.fastddd:fastddd-maven-plugin:1.0.9:help`。
 - [ ] 自身业务核心用例全量回归（业务侧主导）。
+
+### Tooling 1.0.9 注记：插件升级（1.0.8 → 1.0.9，行为有变化）
+
+Tooling 1.0.9（2026-12-14 发布到 Maven Central）配套 Framework 1.1.4，是本指南各处命令里的插件版本。只改插件版本号、不重新生成项目，影响的是 `generate-code`、`generate-doc`；`init-project` 的变化只作用于新生成的项目。升级前看这几条，全文见 [fastddd-tooling 的 CHANGELOG](https://github.com/gallop/fastddd-tooling/blob/main/CHANGELOG.zh-CN.md) 的 `[1.0.9]`「升级注意」：
+
+- **接口路径**：名字以 `s` 结尾的上下文，重新生成后 Controller 的路径变了（`after_sales`：`/api/afterSaless` → `/api/afterSales`）；名字不以 `s` 结尾的不变。前端、网关里写死的路径要跟着改。
+- **三种输入现在让构建失败**：`init.idStrategy` 只接受 `AUTO`、`ASSIGN_ID`、`INPUT`、`NONE`；启动类不能和上下文生成的任何一个类同名；`init.contexts` 里只差大小写的两个名字算重名。
+- **H2 项目启动时多执行一个脚本**：`-Dinit.databaseType=h2` 生成的项目，开发环境启动时除了 `schema.sql` 还执行 `init-data.sql`，登录、权限用的 `sys_*` 表由它建出来。
+- **`generate-doc`、`generate-code` 只读 JDBC URL 里那个库的表**：同一台服务器上别的库的表不再出现在文档和生成的代码里；以前靠 `generate-doc` 一次写出整台服务器所有库的文档的，要按库分别执行。系统表按所在的库和 schema 判断，`sys_user` 这类业务表现在会写进文档、参与生成。
+- **SQL Server**：JDBC URL 要写 `databaseName`，并带上 `encrypt=false` 或 `trustServerCertificate=true`。
 
 ---
 

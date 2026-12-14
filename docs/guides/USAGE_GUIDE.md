@@ -72,7 +72,7 @@ spring:
 #### 3. Generate Code
 
 ```bash
-mvn io.github.gallop.fastddd:fastddd-maven-plugin:1.0.8:generate-code \
+mvn io.github.gallop.fastddd:fastddd-maven-plugin:1.0.9:generate-code \
   -Dcodegen.url=jdbc:mysql://localhost:3306/your_db \
   -Dcodegen.username=root \
   -Dcodegen.password=password \
@@ -80,7 +80,7 @@ mvn io.github.gallop.fastddd:fastddd-maven-plugin:1.0.8:generate-code \
   -Dcodegen.tablePrefix=t_
 ```
 
-`driverClassName` is optional with plugin 1.0.8: the driver is detected from the JDBC URL (`jdbc:mysql:`, `jdbc:postgresql:`, `jdbc:oracle:`, `jdbc:sqlserver:`, `jdbc:h2:`). The plugin bundles the JDBC drivers for MySQL, PostgreSQL, Oracle and SQL Server, so no extra dependency is needed for them; for any other database, add its driver under `<dependencies>` of the plugin in the project's `pom.xml`. With plugin 1.0.7, `generate-code` failed before it connected unless `driverClassName` was passed (#8).
+`driverClassName` has been optional since plugin 1.0.8: the driver is detected from the JDBC URL (`jdbc:mysql:`, `jdbc:postgresql:`, `jdbc:oracle:`, `jdbc:sqlserver:`, `jdbc:h2:`). The plugin bundles the JDBC drivers for MySQL, PostgreSQL, Oracle and SQL Server, so no extra dependency is needed for them; for any other database, add its driver under `<dependencies>` of the plugin in the project's `pom.xml`. With plugin 1.0.7, `generate-code` failed before it connected unless `driverClassName` was passed (#8).
 
 #### 4. Run the Application
 
@@ -575,7 +575,7 @@ CREATE TABLE t_user (
 #### 2. Generate Code
 
 ```bash
-mvn io.github.gallop.fastddd:fastddd-maven-plugin:1.0.8:generate-code \
+mvn io.github.gallop.fastddd:fastddd-maven-plugin:1.0.9:generate-code \
   -Dcodegen.url=jdbc:mysql://localhost:3306/your_db \
   -Dcodegen.username=root \
   -Dcodegen.password=password \
