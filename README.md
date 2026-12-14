@@ -43,13 +43,13 @@ Module sources live in [`fastddd-framework/`](fastddd-framework/); the single ve
 >
 > ```bash
 > cd fastddd-framework && ./mvnw -B -Drevision=1.1.4 clean install -DskipTests
-> cd ../fastddd-tooling  && ./mvnw -B -Drevision=1.0.8 clean install -DskipTests
+> cd ../fastddd-tooling  && ./mvnw -B -Drevision=1.0.9 clean install -DskipTests
 > ```
 
 **New project — scaffold it with the companion tooling plugin** (RICH model, PostgreSQL, two bounded contexts):
 
 ```bash
-mvn io.github.gallop.fastddd:fastddd-maven-plugin:1.0.8:init-project \
+mvn io.github.gallop.fastddd:fastddd-maven-plugin:1.0.9:init-project \
   -Dinit.groupId=com.example \
   -Dinit.artifactId=shop \
   -Dinit.package=com.example.shop \

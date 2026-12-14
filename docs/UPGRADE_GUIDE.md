@@ -610,8 +610,18 @@ When running `spring-boot:run` from a standalone launcher module, first complete
 - [ ] API documentation endpoints are reachable (SpringDoc 2.8.17 / Knife4j 4.5.0: `/v3/api-docs`, `/doc.html`).
 - [ ] Security authentication (JWT / verification code) flows work (fast-ddd-security-starter).
 - [ ] Monitoring metrics (`/actuator/prometheus`, Micrometer 1.15.12) output correctly.
-- [ ] The code generation plugin works (only if the project actually uses it): `./mvnw io.github.gallop.fastddd:fastddd-maven-plugin:1.0.8:help`.
+- [ ] The code generation plugin works (only if the project actually uses it): `./mvnw io.github.gallop.fastddd:fastddd-maven-plugin:1.0.9:help`.
 - [ ] Full regression of the project's own core business use cases (business-side led).
+
+### Tooling 1.0.9 note: plugin upgrade (1.0.8 → 1.0.9, behaviour changes)
+
+Tooling 1.0.9 (published to Maven Central on 2026-12-14) pairs Framework 1.1.4 and is the plugin version used in the commands of this guide. Changing only the plugin version affects `generate-code` and `generate-doc`; the `init-project` changes apply to newly generated projects only. Check these points before upgrading; the full text is in the `[1.0.9]` "Upgrade notes" of the [fastddd-tooling CHANGELOG](https://github.com/gallop/fastddd-tooling/blob/main/CHANGELOG.md):
+
+- **Paths.** After a project is generated again, a context whose name ends in `s` gets a different controller path (`after_sales`: `/api/afterSaless` → `/api/afterSales`); other names are unchanged. Paths of this kind that are hard-coded in front ends or gateways have to follow.
+- **Three inputs fail the build now.** `init.idStrategy` accepts `AUTO`, `ASSIGN_ID`, `INPUT` and `NONE` only; the startup class must not share a name with any class a context generates; two names in `init.contexts` that differ only in case count as duplicates.
+- **H2 projects run one more script at startup.** A project generated with `-Dinit.databaseType=h2` runs `init-data.sql` besides `schema.sql` in the development profile; it creates the `sys_*` tables used for login and permissions.
+- **`generate-doc` and `generate-code` read the tables of the database named in the JDBC URL only.** Tables of other databases on the same server no longer appear in the documentation or in generated code; anyone who used `generate-doc` to document every database of a server in one go has to run it per database. System tables are recognised by database and schema, so business tables such as `sys_user` are documented and generated now.
+- **SQL Server.** The JDBC URL needs `databaseName`, together with `encrypt=false` or `trustServerCertificate=true`.
 
 ---
 
