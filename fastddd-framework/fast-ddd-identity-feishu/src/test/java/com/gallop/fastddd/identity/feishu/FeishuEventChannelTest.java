@@ -114,6 +114,23 @@ class FeishuEventChannelTest {
         return Base64.getEncoder().encodeToString(all);
     }
 
+    /**
+     * 密钥不符时必然解密失败的密文：先以另一把密钥加密，再把倒数第二个密文块的末字节调一下，让用 serverKey
+     * 解密出来的末字节恒为 0x00（PKCS5 填充永远不合法）。不调的话，密钥不符时约 1/256 的概率恰好通过填充校验，
+     * 乱码走到 JSON 解析才失败，reasonCode 就成了 malformed-body。
+     */
+    private static String undecryptableForTest(String plain, String serverKey) throws GeneralSecurityException {
+        byte[] cipherAll = Base64.getDecoder().decode(encryptForTest(plain, "another-key-entirely"));
+        int lastBlock = cipherAll.length - 16;
+        Cipher block = Cipher.getInstance("AES/ECB/NoPadding");
+        block.init(Cipher.DECRYPT_MODE, new SecretKeySpec(
+                MessageDigest.getInstance("SHA-256").digest(serverKey.getBytes(StandardCharsets.UTF_8)), "AES"));
+        byte[] decryptedLast = block.doFinal(cipherAll, lastBlock, 16);
+        // CBC 里 P_last = D(C_last) ^ C_prev：让 C_prev 的末字节等于 D(C_last) 的末字节，P_last 的末字节就是 0x00
+        cipherAll[lastBlock - 1] = decryptedLast[15];
+        return Base64.getEncoder().encodeToString(cipherAll);
+    }
+
     /** 加密形态完整请求（正确签名）。 */
     private static DirectoryWebhookRequest encryptedRequest(String payload, String encryptKey)
             throws GeneralSecurityException {
@@ -187,8 +204,8 @@ class FeishuEventChannelTest {
         String payload = envelope("contact.user.updated_v3", personEventBody(),
                 nowMillis(), TENANT, APP_ID);
         // 签名用服务端正确 Encrypt Key 计算（验签先过），密文却以另一密钥加密
-        // → 解密失败（统一口径，不区分密钥不符/密文损坏）
-        String body = "{\"encrypt\":" + quote(encryptForTest(payload, "another-key-entirely")) + "}";
+        // → 解密失败（统一口径，不区分密钥不符/密文损坏）；密文再调成必然解密失败的形态，结果不依赖概率
+        String body = "{\"encrypt\":" + quote(undecryptableForTest(payload, ENCRYPT_KEY)) + "}";
         String timestamp = "1700000000";
         String nonce = "n-1";
         String signature = sha256Hex(timestamp + nonce + ENCRYPT_KEY + body);
